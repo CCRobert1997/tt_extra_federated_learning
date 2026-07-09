@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TT-EXTRA · 去中心化联邦学习</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/white.min.css" id="theme">
+<style>
+:root{
+ --ink:#1a2233; --muted:#5b6678; --accent:#1f6feb; --accent2:#0e8a6e;
+ --warn:#b3541e; --bg:#ffffff; --soft:#f4f7fb; --line:#dbe3ee;
+}
+.reveal{font-family:-apple-system,"Segoe UI",Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+ font-size:30px; color:var(--ink);}
+.reveal h1,.reveal h2,.reveal h3,.reveal h4{color:var(--ink); font-weight:750; letter-spacing:-.01em; text-transform:none; margin-bottom:.35em; line-height:1.15;}
+.reveal h1{font-size:1.9em;} .reveal h2{font-size:1.35em;} .reveal h3{font-size:1.08em; color:var(--accent);}
+.reveal section{text-align:left;}
+.reveal .slides section .fragment.highlight-current-blue.current-fragment{color:var(--accent);}
+.reveal p,.reveal li{line-height:1.5;}
+.reveal ul,.reveal ol{margin-left:1em; width:100%;}
+.reveal li{margin:.28em 0;}
+.reveal strong{color:var(--accent); font-weight:700;}
+.reveal em{color:var(--warn); font-style:normal; font-weight:600;}
+.reveal a{color:var(--accent);}
+.reveal small,.reveal .cite{color:var(--muted); font-size:.62em;}
+
+/* ---- title slide ---- */
+.title-slide{display:flex; flex-direction:column; justify-content:center; height:100%;}
+.title-slide .kicker{color:var(--accent); font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.62em;}
+.title-slide h1{font-size:1.7em; margin:.25em 0;}
+.title-slide .tagline{color:var(--muted); font-size:.82em; max-width:24em;}
+.title-slide .byline{margin-top:1.2em; color:var(--ink); font-size:.7em;}
+.title-slide .venue{color:var(--muted); font-size:.6em;}
+
+/* ---- section divider ---- */
+.divider{background:linear-gradient(135deg,#12233f,#1f6feb); height:100%; display:flex; flex-direction:column; justify-content:center; margin:-40px; padding:40px 80px; border-radius:0;}
+.divider h2, .divider h1, .divider p, .divider .kicker{color:#fff !important;}
+.divider .kicker{opacity:.8; letter-spacing:.08em; text-transform:uppercase; font-size:.6em; font-weight:700;}
+.divider h2{font-size:1.8em; border:none;}
+
+/* ---- callout boxes ---- */
+.box{border-radius:14px; padding:.7em 1em; margin:.5em 0; border:1px solid var(--line); background:var(--soft); font-size:.9em;}
+.box .tag{display:inline-block; font-size:.6em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:.15em .6em; border-radius:20px; margin-bottom:.35em;}
+.intuition{background:#eef5ff; border-color:#cfe0fb;} .intuition .tag{background:var(--accent); color:#fff;}
+.statview{background:#eafaf4; border-color:#c7ecdd;} .statview .tag{background:var(--accent2); color:#fff;}
+.keyidea{background:#fff7ec; border-color:#f3dcbb;} .keyidea .tag{background:var(--warn); color:#fff;}
+.result{background:#f3f0ff; border-color:#ddd4f7;} .result .tag{background:#6b46c1; color:#fff;}
+.deep{background:#fdeef2; border-color:#f6cdd9;} .deep .tag{background:#b3245b; color:#fff;}
+.warnbox{background:#fff4f0; border-color:#f6cdbb;} .warnbox .tag{background:var(--warn); color:#fff;}
+
+/* ---- layout helpers ---- */
+.cols{display:flex; gap:1.1em; align-items:flex-start;}
+.cols > *{flex:1; min-width:0;}
+.center{text-align:center;}
+.big{font-size:1.5em; font-weight:750; color:var(--accent); line-height:1.2;}
+.lead{font-size:1.05em; color:var(--ink);}
+figure{margin:.3em auto; text-align:center;}
+figure img{max-height:44vh; width:auto; border-radius:10px; border:1px solid var(--line); background:#fff;}
+svg{max-width:100%;}
+.diagcap{color:var(--muted); font-size:.6em; margin-top:.35em; text-align:center;}
+figcaption{color:var(--muted); font-size:.6em; margin-top:.35em;}
+.reveal table{font-size:.68em; margin:.3em auto; border-collapse:collapse; width:100%;}
+.reveal table th{background:#12233f; color:#fff; padding:.35em .5em; font-weight:700;}
+.reveal table td{padding:.3em .5em; border-bottom:1px solid var(--line);}
+.reveal table tr:nth-child(even) td{background:var(--soft);}
+.win{color:var(--accent2); font-weight:700;}
+.reveal .slide-number{background:transparent; color:var(--muted); font-size:14px;}
+.pill{display:inline-block; background:var(--soft); border:1px solid var(--line); border-radius:20px; padding:.1em .7em; font-size:.72em; margin:.15em;}
+.footnote{margin-top:.6em; display:block; clear:both; color:var(--muted); font-size:.5em;}
+kbd{background:#12233f;color:#fff;border-radius:5px;padding:.05em .4em;font-size:.8em;}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1. 标题 -->
+<section class="title-slide" data-background-color="#ffffff">
+ <div class="kicker">分布式优化 · 联邦学习 · 非凸理论</div>
+ <h1>基于 TT-EXTRA 的去中心化联邦学习</h1>
+ <p class="tagline">许多站点共同训练一个共享模型，只与图上的邻居通信 —— 没有中央服务器 —— 而且<strong>可被证明</strong>一定会收敛，哪怕面对深度网络那种崎岖的损失曲面。</p>
+ <div class="byline"><strong>Anonymous</strong><br><span class="venue"></span></div>
+</section>
+
+<!-- 2. 30 秒版本 -->
+<section>
+ <h2>30 秒讲清全文</h2>
+ <div class="box intuition"><span class="tag">一口气说完</span>
+ 设想 10 家医院，各自持有隐私病人数据，想拟合<em>同一个</em>共享预测模型 —— 但任何一家都不许把原始数据发到别处，而且<strong>没有可信的中央计算机</strong>。每个站点只向图上的邻居低声传递一个摘要。我们用一个叫 <strong>TT-EXTRA</strong> 的算法，让它们全部漂移到<strong>同一个</strong>好模型，并给出<strong>数学保证</strong>它一定行。</div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 这是<strong>带一致性约束的分布式估计</strong>：各站点持有不同样本，算出各自的局部估计，最终必须就一个共同参数向量达成一致。所谓"一致性误差"正是这些估计之间的<strong>站点间方差</strong> —— 我们希望它归零。</div>
+</section>
+
+<!-- 3. 路线图 -->
+<section>
+ <h2>路线图</h2>
+ <ul>
+ <li><strong>从零讲背景</strong> —— "训练模型"是什么、神经网络是什么、梯度下降、非凸损失、联邦与去中心化学习、一致性问题 <span class="pill">约 12 张</span></li>
+ <li><strong>核心思想</strong> —— 一个算法，两个步长（"两个时间尺度"）</li>
+ <li><strong>方法与理论</strong> —— 更新方程、六种损失函数、收敛保证</li>
+ <li><strong>实验</strong> —— MNIST、CIFAR-10/100；胜过每一个去中心化基线</li>
+ <li><strong>附录深度</strong> —— 通信成本、扩到 100 个站点、假设检验、证明梗概</li>
+ <li><strong>为何深刻 · 诚实局限 · 要点</strong></li>
+ </ul>
+ <div class="box intuition"><span class="tag">承诺</span> 在背景部分结束时，你会在写下任何一行算法之前就<em>直觉地感受到</em>这个问题。</div>
+</section>
+
+<!-- ===================== 第一部分：背景 ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">第一部分 · 重点章节</div><h2>背景：从零开始</h2>
+ <p style="font-size:.7em;opacity:.85">每个机器学习术语都配一个类比和一个统计学锚点。</p></div>
+</section>
+
+<!-- 4. 什么是训练模型 -->
+<section>
+ <h2>"训练一个模型"到底是什么意思？</h2>
+ <p>模型是一个函数 \( s_\theta(x) \)，把输入 \(x\)（一张图、一条记录）变成一个预测。它有一堆<strong>旋钮</strong> \(\theta\) —— 上百万个由我们来选的数。</p>
+ <p><strong>训练</strong> = 拧这些旋钮，让预测贴合数据。我们用<strong>损失</strong> \( \ell \) 衡量"错了多少"，并寻找让总损失最小的 \(\theta\)：</p>
+ <p>\[ \min_{\theta}\; F(\theta) = \frac{1}{n}\sum_{i=1}^n f_i(\theta), \qquad f_i(\theta)=\text{站点 } i\text{ 数据上的平均损失} \]</p>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 这就是 <strong>M-估计</strong>：在参数上最小化一个经验风险。最小二乘就是 \( \ell(s,y)=\tfrac12\|s-y\|^2 \) 这个特例。这里的新意在于<em>谁持有数据</em>、<em>谁被允许计算</em>。</div>
+</section>
+
+<!-- 5. 什么是神经网络 -->
+<section>
+ <h2>什么是"神经网络"？（只是一个灵活的函数）</h2>
+ <div class="cols">
+ <div>
+ <p>别想成大脑。把它想成一个<strong>非常灵活的回归函数</strong>，由简单模块堆叠而成：</p>
+ <p>\[ s_\theta(x) = g_L(\,\cdots g_2(g_1(x)))\, \]</p>
+ <p>每一层 \( g_k(u) = \sigma(W_k u + b_k) \) 是一个线性映射 \(W_k\)，后接一个简单非线性 \( \sigma \)（例如 \( \max(0,\cdot) \)）。</p>
+ <p>旋钮 \(\theta\) = 所有权重矩阵 \(W_k\) 和偏置 \(b_k\)，堆成一个长向量 \( \mathbb{R}^p \)，\(p\) 达百万级。</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 神经网络是<strong>带可学习基函数的基函数回归</strong>。就像样条或随机特征模型 —— 但基函数是拟合数据得来的，而非事先固定。表达力极强，代价是<em>非凸</em>的拟合问题（见后文）。</div>
+ </div>
+ </div>
+</section>
+
+<!-- 6. 梯度下降 -->
+<section>
+ <h2>怎么拧旋钮？梯度下降</h2>
+ <div class="cols">
+ <div>
+ <p>损失 \(F(\theta)\) 是参数空间上的一片<strong>地形</strong>：高度 = 错得多严重。我们要找最低的山谷。</p>
+ <p><strong>梯度</strong> \( \nabla F(\theta) \) 指向上坡（最速上升）。所以我们朝<em>下坡</em>走一步：</p>
+ <p>\[ \theta \leftarrow \theta - \eta\,\nabla F(\theta) \]</p>
+ <p>\( \eta \) = <strong>步长</strong>（又叫学习率）—— 每次走多大一步。</p>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">直觉</span>
+ 大雾中的徒步者：感受脚下坡度，朝下坡迈一步，重复。步子太大 → 冲过头来回弹跳；步子太小 → 永远在爬。</div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 与迭代重加权 / 最速下降拟合完全一致。步长 \(\eta\) 是控制优化器"偏差—稳定性"权衡的调参，而非估计量本身的。</div>
+ </div>
+ </div>
+</section>
+
+<!-- 7. 随机梯度 -->
+<section>
+ <h2>一个实用变体：随机梯度</h2>
+ <p>每步在<em>全部</em>数据上算 \( \nabla F \) 太贵。于是我们用一小批随机<strong>小批量</strong> \(B\) 样本来估计：</p>
+ <p>\[ \nabla f_i(\theta)\;\approx\;\frac{1}{|B|}\sum_{\xi\in B}\nabla_\theta \ell(s_\theta(\xi)) \]</p>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 这是对真实梯度的<strong>有噪但无偏的估计</strong> —— 一次蒙特卡洛子抽样。它的方差 \( \sigma^2 \) 是所有收敛定理里的头号量（在我们的定理里也出现）。噪声越大 ⇒ 下降越慢、越抖。</div>
+ <div class="box intuition"><span class="tag">直觉</span> 现在徒步者靠一瞥（有噪）来读坡度，而不是全面勘测。每步更便宜，但步子会抖。</div>
+</section>
+
+<!-- 8. 凸 vs 非凸 -->
+<section>
+ <h2>凸 vs. 非凸：为何深度学习难</h2>
+ <div class="cols">
+ <div>
+ <p><strong>凸</strong>损失 = 一个光滑的碗。任何下坡走法都能到达唯一的全局最小。线性/逻辑回归都在这里。理论很简单。</p>
+ <p><strong>非凸</strong>损失 = 一片山脉：许多山谷、山脊、鞍点。神经网络深度非凸。下坡走只能保证到一个<strong>局部</strong>停留点。</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 凸 = 广义线性模型的对数似然（唯一的 MLE）。非凸 = 有多个众数的混合似然：优化器可能落到其中任何一个，保证从"找到最优"弱化为"找到<strong>驻点</strong>"（\( \nabla F=0 \) 处）。</div>
+ <div class="box keyidea"><span class="tag">为何要紧</span> 经典去中心化方法是在<em>凸</em>碗里被证明的。深度 FL 却是那片山脉。这条鸿沟正是本文的靶心。</div>
+ </div>
+ </div>
+</section>
+
+<!-- 9. 联邦学习 -->
+<section>
+ <h2>关键转折：数据不在一处</h2>
+ <p>手机、医院、银行各自持有<strong>隐私</strong>数据，无法或不愿运到中央服务器（隐私、法律、带宽）。但它们合起来能训练出好得多的模型。</p>
+ <p><strong>联邦学习（FL）</strong>：通过交换<em>模型更新</em>来训练共享模型，绝不交换原始数据。</p>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 想成<strong>荟萃分析 / 多站点研究</strong>：每个站点有自己分布 \( \mathcal D_i \) 下的样本（各站点样本<strong>并非同分布</strong> —— "非 IID"），我们想得到一个汇合的估计，却<em>不</em>汇合原始记录。</div>
+</section>
+
+<!-- 10. 中心化 FL 及其问题 -->
+<section>
+ <h2>常见的 FL 架构 —— 以及它为何脆弱</h2>
+ <div class="cols">
+ <div>
+ <p><strong>中心化 FL：</strong>一个中央<em>服务器</em>收集每个人的局部更新，取平均，再把新模型发回。重复。（这就是 FedAvg。）</p>
+ <p>但服务器是：</p>
+ <ul>
+ <li><strong>单点故障</strong>（它挂了 → 全部停摆）</li>
+ <li><strong>通信瓶颈</strong>（所有流量都经它）</li>
+ <li><strong>信任假设</strong>（所有人都得信任一个运营方）</li>
+ </ul>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">直觉</span>
+ 一间教室里每个学生只能对老师耳语，老师再向全班复述摘要。老师一请病假 —— 或偷听 —— 整套机制就崩了。</div>
+ </div>
+ </div>
+</section>
+
+<!-- 11. 去中心化 FL -->
+<section>
+ <h2>去中心化 FL：扔掉服务器</h2>
+ <div class="cols">
+ <div>
+ <p>把站点放到一张<strong>通信图</strong> \( \mathcal G=(\mathcal V,\mathcal E) \) 上。每个站点（节点）<strong>只与邻居</strong>通信 —— 点对点，无服务器。</p>
+ <p>每个站点 \(i\) 保留自己的<strong>一份拷贝</strong> \( x_i \)，交替进行：</p>
+ <ul>
+ <li><strong>局部步</strong>：在自己数据上改进 \(x_i\)</li>
+ <li><strong>混合步</strong>：把 \(x_i\) 往邻居的拷贝方向推</li>
+ </ul>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 一个<strong>空间 / 网络模型</strong>：信息只沿边扩散。全局一致必须从纯局部平均中<em>涌现</em>出来 —— 就像一个流言过程收敛到总体均值。</div>
+ </div>
+ </div>
+</section>
+
+<!-- D1. 中心化 vs 去中心化 图 -->
+<section>
+ <h2>两种架构，并排看</h2>
+ <div class="cols">
+ <div class="center">
+ <svg viewBox="0 0 300 250" style="width:100%;max-height:40vh">
+  <line x1="150" y1="76" x2="45" y2="200" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="76" x2="98" y2="215" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="76" x2="202" y2="215" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="76" x2="255" y2="200" stroke="#8a97a8" stroke-width="2"/>
+  <rect x="103" y="30" width="94" height="46" rx="10" fill="#fff4f0" stroke="#b3541e" stroke-width="2"/>
+  <text x="150" y="59" text-anchor="middle" font-size="16" fill="#12233f" font-weight="700">服务器</text>
+  <circle cx="45" cy="200" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <circle cx="98" cy="215" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <circle cx="202" cy="215" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <circle cx="255" cy="200" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="45" y="205" text-anchor="middle" font-size="14" fill="#12233f">c₁</text>
+  <text x="98" y="220" text-anchor="middle" font-size="14" fill="#12233f">c₂</text>
+  <text x="202" y="220" text-anchor="middle" font-size="14" fill="#12233f">c₃</text>
+  <text x="255" y="205" text-anchor="middle" font-size="14" fill="#12233f">c₄</text>
+ </svg>
+ <p style="font-size:.66em;margin:.15em 0"><strong style="color:#b3541e">中心化</strong> —— 每个客户端只与一个中枢通信（星形）。</p>
+ </div>
+ <div class="center">
+ <svg viewBox="0 0 300 250" style="width:100%;max-height:40vh">
+  <line x1="150" y1="34" x2="232" y2="80" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="232" y1="80" x2="232" y2="170" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="232" y1="170" x2="150" y2="216" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="216" x2="68" y2="170" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="68" y1="170" x2="68" y2="80" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="68" y1="80" x2="150" y2="34" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="34" x2="150" y2="216" stroke="#c3ccd8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="68" y1="80" x2="232" y2="170" stroke="#c3ccd8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="150" cy="34" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="232" cy="80" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="232" cy="170" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="150" cy="216" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="68" cy="170" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="68" cy="80" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+ </svg>
+ <p style="font-size:.66em;margin:.15em 0"><strong style="color:#0e8a6e">去中心化</strong> —— 客户端只与邻居通信，无服务器。</p>
+ </div>
+ </div>
+ <div class="box keyidea"><span class="tag">转变</span> 去掉中枢：没有单点故障、没有瓶颈、没有中心信任 —— 全局协调必须从纯局部的邻居间消息传递中<strong>涌现</strong>出来。</div>
+</section>
+
+<!-- 12. 一致性问题 -->
+<section>
+ <h2>核心数学对象：一致性问题</h2>
+ <p>我们要所有局部拷贝相等<em>且</em>联合最优。形式化为：</p>
+ <p>\[ \min_{x_1,\dots,x_n}\ \sum_{i=1}^n f_i(x_i)\quad\text{s.t.}\quad x_i=x_j\ \ \forall (i,j)\in\mathcal E \]</p>
+ <p>"最小化总损失，<strong>但约束大家要一致</strong>。"约束 \(x_i=x_j\) 正是把网络粘成一个模型的胶水。</p>
+ <div class="box keyidea"><span class="tag">核心张力</span>
+ 两股力同时拉扯：<strong>下降</strong>各自局部损失（因数据不同而使拷贝分开）vs. 与邻居<strong>一致</strong>（把拷贝拉到一起）。整个算法设计就是在平衡这两者。</div>
+</section>
+
+<!-- 13. 统计锚点：一致性 = 汇合 -->
+<section>
+ <h2>锚点：一致性 ≈ 各站点就一个估计达成一致</h2>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 设想 \(n\) 个实验室各自用自己的样本估计同一个参数。把它们的估计取平均，就是<em>一次性</em>的汇合估计量。去中心化优化是把这件事<strong>在图上迭代地做</strong>，每个实验室只能看到邻居 —— 而且每轮共享后都得<em>重新拟合</em>，因为损失是非凸的。</div>
+ <p>我们盯着的量是<strong>一致性误差</strong>：</p>
+ <p>\[ \text{一致性误差} = \frac{1}{n}\sum_{i=1}^n \|x_i-\bar x\|^2,\qquad \bar x=\frac1n\sum_i x_i \]</p>
+ <div class="box intuition"><span class="tag">这样理解</span> 它是模型拷贝之间的<strong>站点间方差</strong>。为零 ⇒ 完全一致（就一个模型）。它字面上就是估计量的方差。</div>
+</section>
+
+<!-- D2. 一致性思想 图 -->
+<section>
+ <h2>一致性：局部估计被拉向一致</h2>
+ <svg viewBox="0 0 640 300" style="width:100%;max-height:44vh">
+  <defs><marker id="d2a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f6feb"/></marker></defs>
+  <line x1="110" y1="70" x2="90" y2="215" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="110" y1="70" x2="300" y2="45" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="300" y1="45" x2="540" y2="80" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="540" y1="80" x2="560" y2="225" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="90" y1="215" x2="330" y2="255" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="330" y1="255" x2="560" y2="225" stroke="#dbe3ee" stroke-width="2"/>
+  <circle cx="320" cy="150" r="46" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="320" y="147" text-anchor="middle" font-size="20" fill="#0e8a6e" font-weight="700">x̄</text>
+  <text x="320" y="170" text-anchor="middle" font-size="12" fill="#5b6678">一致</text>
+  <g font-size="15" fill="#12233f">
+   <circle cx="110" cy="70" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="110" y="75" text-anchor="middle">x₁</text>
+   <circle cx="300" cy="45" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="300" y="50" text-anchor="middle">x₂</text>
+   <circle cx="540" cy="80" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="540" y="85" text-anchor="middle">x₃</text>
+   <circle cx="560" cy="225" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="560" y="230" text-anchor="middle">x₄</text>
+   <circle cx="330" cy="255" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="330" y="260" text-anchor="middle">x₅</text>
+   <circle cx="90" cy="215" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="90" y="220" text-anchor="middle">x₆</text>
+  </g>
+  <line x1="128" y1="80" x2="277" y2="132" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="315" y1="65" x2="320" y2="102" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="522" y1="90" x2="365" y2="133" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="543" y1="219" x2="366" y2="165" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="325" y1="235" x2="322" y2="198" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="108" y1="207" x2="275" y2="165" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+ </svg>
+ <p class="diagcap">每个站点持有自己的拷贝 \(x_i\)；箭头表示所有拷贝沿通信图被拉向同一个共享值 \(\bar x\)。一致性误差 = 各 \(x_i\) 相对 \(\bar x\) 的离散度。</p>
+ <div class="box intuition"><span class="tag">这样理解</span> 一致不是由中枢强加的 —— 它沿边<strong>扩散</strong>，直到站点间方差坍缩为零。</div>
+</section>
+
+<!-- 14. 混合矩阵 / 图 -->
+<section>
+ <h2>邻居如何"混合"：混合矩阵与谱间隙</h2>
+ <div class="cols">
+ <div>
+ <p>一个混合步把每份拷贝换成它自己和邻居的加权平均：\( x \leftarrow W x \)，其中 \(W\) 是一个尊重图边的<strong>双随机</strong>矩阵（行、列都各自求和为 1）。</p>
+ <p>一致性扩散得多快，由<strong>谱间隙</strong> \(1-\rho_w\) 决定，\( \rho_w \) 是 \(W\) 第二大的特征值模。</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ \(W\) 是图上一条<strong>马尔可夫链</strong>的转移矩阵；\(\bar x\) 是它的平稳分布。\( \rho_w \) 接近 1 = 连接差 = 混合慢（一条长环）；\( \rho_w \) 小 = 连接好 = 混合快。</div>
+ <div class="pill">环: \( \rho_w=0.951 \)</div><div class="pill">ER 图: \( \rho_w=0.683 \)</div>
+ </div>
+ </div>
+</section>
+
+<!-- D5. 混合矩阵 / 谱间隙 图 -->
+<section>
+ <h2>稀疏环 vs. 稠密图 → 达成一致的快慢</h2>
+ <div class="cols">
+ <div class="center">
+ <svg viewBox="0 0 280 250" style="width:100%;max-height:38vh">
+  <line x1="140" y1="40" x2="217" y2="85" stroke="#b3541e" stroke-width="2"/>
+  <line x1="217" y1="85" x2="217" y2="175" stroke="#b3541e" stroke-width="2"/>
+  <line x1="217" y1="175" x2="140" y2="220" stroke="#b3541e" stroke-width="2"/>
+  <line x1="140" y1="220" x2="63" y2="175" stroke="#b3541e" stroke-width="2"/>
+  <line x1="63" y1="175" x2="63" y2="85" stroke="#b3541e" stroke-width="2"/>
+  <line x1="63" y1="85" x2="140" y2="40" stroke="#b3541e" stroke-width="2"/>
+  <g fill="#fff4f0" stroke="#b3541e" stroke-width="2">
+   <circle cx="140" cy="40" r="15"/><circle cx="217" cy="85" r="15"/><circle cx="217" cy="175" r="15"/>
+   <circle cx="140" cy="220" r="15"/><circle cx="63" cy="175" r="15"/><circle cx="63" cy="85" r="15"/></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#b3541e">环（稀疏）</strong> —— \(\rho_w\approx0.95\)，混合<strong>慢</strong></p>
+ </div>
+ <div class="center">
+ <svg viewBox="0 0 280 250" style="width:100%;max-height:38vh">
+  <g stroke="#0e8a6e" stroke-width="1.8">
+   <line x1="140" y1="40" x2="217" y2="85"/><line x1="217" y1="85" x2="217" y2="175"/>
+   <line x1="217" y1="175" x2="140" y2="220"/><line x1="140" y1="220" x2="63" y2="175"/>
+   <line x1="63" y1="175" x2="63" y2="85"/><line x1="63" y1="85" x2="140" y2="40"/>
+   <line x1="140" y1="40" x2="217" y2="175"/><line x1="140" y1="40" x2="140" y2="220"/><line x1="140" y1="40" x2="63" y2="175"/>
+   <line x1="217" y1="85" x2="140" y2="220"/><line x1="217" y1="85" x2="63" y2="175"/><line x1="217" y1="85" x2="63" y2="85"/>
+   <line x1="217" y1="175" x2="63" y2="175"/><line x1="217" y1="175" x2="63" y2="85"/><line x1="140" y1="220" x2="63" y2="85"/></g>
+  <g fill="#eafaf4" stroke="#0e8a6e" stroke-width="2">
+   <circle cx="140" cy="40" r="15"/><circle cx="217" cy="85" r="15"/><circle cx="217" cy="175" r="15"/>
+   <circle cx="140" cy="220" r="15"/><circle cx="63" cy="175" r="15"/><circle cx="63" cy="85" r="15"/></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#0e8a6e">稠密</strong> —— \(\rho_w\approx0.68\)，混合<strong>快</strong></p>
+ </div>
+ </div>
+ <div class="box statview"><span class="tag">为何要紧</span> 边越多，第二大特征值 \(\rho_w\) 越小，谱间隙 \(1-\rho_w\) 越大 —— 于是信息平均得更快，一致性误差更早下降。</div>
+</section>
+
+<!-- 15. 拓扑图 -->
+<section>
+ <h2>我们测试的四种网络形状</h2>
+ <figure>
+ <img src="figures/topology_examples.png" alt="四种通信拓扑">
+ <figcaption>十个站点的四种连线方式。<strong>环</strong>（各连 2 个邻居，连接差）→ <strong>网格</strong> → <strong>随机几何图</strong> → <strong>Erdős–Rényi</strong>（连接好）。小柱状图是每个站点私有、偏斜的标签分布 —— 一幅<strong>非 IID</strong> 数据的画像。连接越好的图混合越快、越容易一致。</figcaption>
+ </figure>
+</section>
+
+<!-- 16a. 尚未解决的问题（鸿沟 1-2） -->
+<section>
+ <h2>此前仍未解决的 —— 本文攻击的鸿沟</h2>
+ <div class="box warnbox"><span class="tag">鸿沟 1 · 非凸</span> 经典去中心化方法（EXTRA、精确扩散）是在<strong>凸</strong>损失下被证明的。深度网络非凸，它们的保证无法迁移。</div>
+ <div class="box warnbox"><span class="tag">鸿沟 2 · 递减步长</span> 流行的 D-PSGD 需要步长随时间<em>缩到零</em>才能保持稳定 —— 这把学习拖成龟速，且调参繁琐。</div>
+</section>
+
+<!-- 16b. 尚未解决的问题（鸿沟 3 + 诉求） -->
+<section>
+ <h2>…以及那个缺失的保证</h2>
+ <div class="box warnbox"><span class="tag">鸿沟 3 · 一次只一种损失</span> 以往研究各挑一种损失。没人<strong>验证</strong>过一个可证收敛的方法能在实践中的众多损失上一致地工作。</div>
+ <div class="box keyidea"><span class="tag">诉求</span> 要一个单一的去中心化优化器：<strong>非凸下安全</strong>、用<strong>固定步长</strong>、对<strong>所有</strong>常用损失都行 —— 并有证明。</div>
+</section>
+
+<!-- 17. 具体化 -->
+<section>
+ <h2>具体化：10 家医院，无服务器</h2>
+ <div class="cols">
+ <div>
+ <p>10 家医院组成一张环形网络。各家的病人偏向不同病症（非 IID）。没有医院传送记录；不存在中央服务器。</p>
+ <p>它们想要一个共享的诊断网络。每轮：在自己病人上算一个局部梯度，再与两个环邻居平均模型。</p>
+ <p><strong>它们会收敛到一个好模型 —— 还是漂移、震荡、发散？</strong>用错优化器就会震荡。这正是本文要防止的失败。</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 一个跨站点带硬等式约束的分布式 MLE，样本异质，且只有局部通信 —— 由一个你会认出是拉格朗日法的原始—对偶迭代来求解。</div>
+ </div>
+ </div>
+</section>
+
+<!-- ===================== 第二部分：核心思想 ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">第二部分</div><h2>核心思想</h2></div>
+</section>
+
+<!-- 18. 核心思想 -->
+<section>
+ <h2>一个思想：两个步长（"两个时间尺度"）</h2>
+ <div class="box keyidea"><span class="tag">核心思想</span>
+ 以<strong>两种不同速度运行两个耦合的更新</strong>：一个<strong>慢</strong>步在局部数据上改进各自模型，一个<strong>快</strong>步（一段流动的"修正记忆"）把拷贝推向一致。因为追一致比模型变化<em>更快</em>，两股力就不再互相打架 —— 于是你可以把步长<strong>永远固定</strong>，哪怕在非凸损失上。</div>
+ <div class="cols">
+ <div class="box intuition"><span class="tag">直觉</span> 像动力转向：一个快速内环持续对齐车轮（一致性），一个慢速外环真正驾驶（优化）。司机永远不必为了不偏航而减速。</div>
+ <div class="box statview"><span class="tag">统计学家视角</span> 经典的<strong>两时间尺度随机逼近</strong>（Borkar 那一脉）：一个快变量追踪由慢变量设定的移动目标。这里快的那个是对偶 / 一致性变量。</div>
+ </div>
+</section>
+
+<!-- ===================== 第三部分：方法与理论 ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">第三部分</div><h2>方法与理论</h2></div>
+</section>
+
+<!-- 19. 总览图 -->
+<section>
+ <h2>一张图看懂整个框架</h2>
+ <figure>
+ <img src="figures/overview.png" alt="TT-EXTRA 总览" style="max-height:44vh">
+ <figcaption><strong>左：</strong>图上的站点，私有非 IID 数据，无服务器。<strong>中：</strong>TT-EXTRA 优化器 = 局部下降 + 一致性修正 + 一个对偶（一致）追踪器，全在固定步长下运行。<strong>右：</strong>优化器在各任务间<em>从不改变</em> —— 只是回归 / 分类 / 对比损失时把局部梯度换个插进去。这种可复用性就是"统一处理"。</figcaption>
+ </figure>
+</section>
+
+<!-- 20. 从 EXTRA 到更新式 -->
+<section>
+ <h2>算法：一个原始—对偶更新</h2>
+ <p>把所有拷贝堆成 \( x=[x_1^\top,\dots,x_n^\top]^\top \)。设 \(W,\widetilde W\) 为混合矩阵，\(A\) 编码"分歧"算子，\( A^\top A=(\widetilde W-W)\otimes I_p \)。TT-EXTRA 迭代：</p>
+ <p>\[ x^{r+1}=x^{r}-\tfrac{1}{\beta}\Big(\underbrace{\nabla f(x^{r})}_{\text{往下坡走}}+\underbrace{A^\top\lambda^{r}}_{\text{对偶拉向一致}}+\underbrace{\rho\,(I-\widetilde W\otimes I_p)x^{r}}_{\text{一致性修正}}\Big) \]</p>
+ <p>\[ \lambda^{r+1}=\lambda^{r}+\rho\,A\,x^{r+1}\qquad(\text{对偶累积残余的分歧}) \]</p>
+ <div class="box intuition"><span class="tag">用大白话</span> 模型步（上式）混合三股拉力：拟合我的数据、服从流动的一致记忆 \( \lambda \)、与邻居取平均。记忆 \( \lambda \)（下式）保持一份<strong>各站点还剩多少分歧的流水账</strong>并反馈回去 —— 这正是消除稳态偏差的关键。</div>
+</section>
+
+<!-- D3. 两时间尺度更新流程 图 -->
+<section>
+ <h2>TT-EXTRA 的一轮：两个时间尺度</h2>
+ <svg viewBox="0 0 700 330" style="width:100%;max-height:44vh">
+  <defs><marker id="d3a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f6feb"/></marker>
+  <marker id="d3b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b3541e"/></marker></defs>
+  <text x="30" y="30" font-size="15" fill="#1f6feb" font-weight="700">慢时间尺度 · 原始步，1/β，β = O(√T)</text>
+  <rect x="20" y="62" width="92" height="58" rx="10" fill="#f4f7fb" stroke="#5b6678" stroke-width="1.5"/>
+  <text x="66" y="88" text-anchor="middle" font-size="15" fill="#12233f">局部</text>
+  <text x="66" y="108" text-anchor="middle" font-size="15" fill="#12233f">模型 xʳ</text>
+  <rect x="152" y="50" width="232" height="82" rx="10" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="268" y="74" text-anchor="middle" font-size="14" fill="#12233f">合并三股拉力：</text>
+  <text x="268" y="96" text-anchor="middle" font-size="14" fill="#12233f">∇f（梯度）+ ρ(I−W̃)x（混合）</text>
+  <text x="268" y="116" text-anchor="middle" font-size="14" fill="#12233f">+ Aᵀλ（对偶）</text>
+  <rect x="424" y="62" width="130" height="58" rx="10" fill="#f4f7fb" stroke="#1f6feb" stroke-width="1.5"/>
+  <text x="489" y="86" text-anchor="middle" font-size="15" fill="#12233f">原始步</text>
+  <text x="489" y="107" text-anchor="middle" font-size="15" fill="#12233f">− (1/β)(·)</text>
+  <rect x="594" y="62" width="90" height="58" rx="10" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="639" y="96" text-anchor="middle" font-size="16" fill="#12233f" font-weight="700">xʳ⁺¹</text>
+  <line x1="112" y1="91" x2="148" y2="91" stroke="#1f6feb" stroke-width="2" marker-end="url(#d3a)"/>
+  <line x1="384" y1="91" x2="420" y2="91" stroke="#1f6feb" stroke-width="2" marker-end="url(#d3a)"/>
+  <line x1="554" y1="91" x2="590" y2="91" stroke="#1f6feb" stroke-width="2" marker-end="url(#d3a)"/>
+  <text x="30" y="300" font-size="15" fill="#b3541e" font-weight="700">快时间尺度 · 对偶步，ρ = O(1) —— 追一致比模型移动更快</text>
+  <rect x="360" y="220" width="270" height="58" rx="10" fill="#fff4f0" stroke="#b3541e" stroke-width="2"/>
+  <text x="495" y="244" text-anchor="middle" font-size="15" fill="#12233f">对偶更新（一致记忆）</text>
+  <text x="495" y="266" text-anchor="middle" font-size="15" fill="#12233f">λʳ⁺¹ = λʳ + ρ A xʳ⁺¹</text>
+  <line x1="639" y1="120" x2="639" y2="249" stroke="#b3541e" stroke-width="2"/>
+  <line x1="639" y1="249" x2="632" y2="249" stroke="#b3541e" stroke-width="2" marker-end="url(#d3b)"/>
+  <line x1="360" y1="249" x2="268" y2="249" stroke="#b3541e" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="268" y1="249" x2="268" y2="134" stroke="#b3541e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#d3b)"/>
+  <text x="300" y="242" font-size="12" fill="#b3541e">Aᵀλ 反馈</text>
+ </svg>
+ <p class="diagcap">慢原始步改进各自局部模型；快对偶步累积残余分歧并反馈回去。两个步长让两者以固定速率运行而互不打架。</p>
+</section>
+
+<!-- 21. 两个步长解释 -->
+<section>
+ <h2>两个步长 \(\beta\) 与 \(\rho\)</h2>
+ <ul>
+ <li>\( \boldsymbol{\beta} \) —— <strong>原始</strong>步（那个"\(1/\beta\)"的学习率）。\(\beta\) 大 = 模型步小而谨慎。取 \( \beta=\mathcal O(\sqrt T) \)。</li>
+ <li>\( \boldsymbol{\rho} \) —— <strong>对偶</strong>步，一致记忆更新得多激进。取 \( \rho=\mathcal O(1) \) —— 比模型移动<em>更快</em>。</li>
+ </ul>
+ <div class="box statview"><span class="tag">统计学家视角</span>
+ 这是对等式约束 \(x_i=x_j\) 的<strong>增广拉格朗日 / 乘子法</strong>方案。\( \lambda \) 是"各站点必须一致"的拉格朗日乘子；\(\rho\) 是罚 / 上升速率。EXTRA 是单步长的特例；拆成两个正是解锁非凸保证的关键。</div>
+ <div class="footnote">实践中（附录）：\( \beta \Rightarrow \) 原始步 \(0.01\)，\( \rho=0.1 \)，整个训练固定不变。</div>
+</section>
+
+<!-- 22. 任务无关 + 六种损失 -->
+<section>
+ <h2>同一个优化器，六种不同损失</h2>
+ <p>上面的更新式<strong>从不改变</strong>。只有局部梯度 \( \nabla f(x^r) \) 随任务不同。本文实例化了<strong>六</strong>种标准损失，并证明每一种都有<em>Lipschitz 连续的梯度</em>（一个光滑性条件）：</p>
+ <table>
+ <tr><th>损失</th><th>用途</th><th>对分数的梯度</th><th>光滑常数 \(L_\ell\)</th></tr>
+ <tr><td>MSE \( \tfrac12\|s-y\|^2 \)</td><td>回归</td><td>\( s-y \)</td><td>1</td></tr>
+ <tr><td>逻辑损失</td><td>二分类</td><td>\( -y/(1+e^{ys}) \)</td><td>1/4</td></tr>
+ <tr><td>交叉熵</td><td>多分类</td><td>\( \mathrm{softmax}(z)-y \)</td><td>1</td></tr>
+ <tr><td>Huber</td><td>稳健回归</td><td>截断残差</td><td>1</td></tr>
+ <tr><td>平方 hinge</td><td>间隔分类</td><td>\( -2y(1-ys)_+ \)</td><td>2</td></tr>
+ <tr><td>InfoNCE</td><td>对比</td><td>相似度上的 softmax</td><td>\( 2/\tau^2 \)</td></tr>
+ </table>
+ <div class="box statview"><span class="tag">"Lipschitz 梯度"是什么意思</span> 梯度不能任意快地变化 —— 损失有<strong>有界的曲率</strong>。正是这份光滑性让固定步长安全（曲率过大的损失会需要越来越小的步长）。</div>
+</section>
+
+<!-- 23. 复合光滑性 -->
+<section>
+ <h2>不平凡之处：<em>复合</em>目标的光滑性</h2>
+ <p>有界曲率的损失还不够 —— 我们优化的是网络权重 \(\theta\)，不是原始分数 \(s\)。真正的目标是<strong>复合</strong> \( f_i(\theta)=\mathbb E[\ell(s_\theta(\xi))] \)。</p>
+ <div class="box keyidea"><span class="tag">复合光滑性引理</span>
+ 若 \( \ell \) 有 \(L_\ell\)-Lipschitz 梯度，<em>且</em>网络在有界权重下表现良好（\( \|J_\theta\|\le B_J,\ \|\nabla_\theta J_\theta\|\le B_H,\ \|\theta\|\le R \)），则 \( f_i \) 是 \(L\)-光滑的，
+ \[ L = L_\ell\,B_J^2 + B_s\,B_H. \]</div>
+ <div class="box statview"><span class="tag">统计学家视角</span> 一个链式法则 / delta 方法式的界：损失曲率乘以网络敏感度。这是本文在借来的优化器之上自己的技术贡献 —— 它证实了 TT-EXTRA 的假设对真实网络、真实损失确实成立。</div>
+</section>
+
+<!-- 24. 收敛定理大白话 -->
+<section>
+ <h2>把保证说白</h2>
+ <p>在三条标准假设下 —— <strong>(1)</strong> 损失 \(L\)-光滑（刚证）、<strong>(2)</strong> 梯度噪声有界 \( \sigma^2 \)、<strong>(3)</strong> 图连通（谱间隙 \(\rho_w<1\)）—— 用固定步长 \( \beta=\mathcal O(\sqrt T),\ \rho=\mathcal O(1) \)：</p>
+ <p>\[ \frac1T\sum_{r=0}^{T-1}\mathbb E\big\|\nabla F(\bar x^r)\big\|^2 \;\le\; \mathcal O\!\Big(\tfrac{F(\bar x^0)-F^*}{\sqrt T}+\tfrac{L\sigma^2}{\sqrt T}+\tfrac{\sigma^2}{(1-\rho_w)^2\,T}\Big) \]</p>
+ <div class="box result"><span class="tag">这样读</span>
+ 平均<strong>梯度大小按 \( \mathcal O(1/\sqrt T) \) 缩小</strong> → 可证地逼近真实汇合目标的一个驻点。另外，<strong>一致性误差按 \( \mathcal O(1/T) \) 缩小</strong>（更快）→ 各站点达成一致。连接更差（\(\rho_w\to1\)）只会抬高一个低阶项。</div>
+ <div class="footnote">\(\bar x^r\) = 各站点的平均模型；\(F^*\) = 可达到的最优损失。命题 1，把 Peng 等 2024 适配到随机非凸 FL 情形。</div>
+</section>
+
+<!-- 25. 收敛对比表 -->
+<section>
+ <h2>为何这个组合特殊</h2>
+ <table>
+ <tr><th>方法</th><th>速率</th><th>步长</th><th>一致性误差</th><th>非凸？</th></tr>
+ <tr><td>D-PSGD</td><td>\( \mathcal O(1/\sqrt T) \)</td><td><em>递减</em></td><td>\( \mathcal O(1/\sqrt T) \)</td><td>是</td></tr>
+ <tr><td>EXTRA</td><td>精确</td><td>常数</td><td>\( \mathcal O(1/T) \)</td><td><em>仅凸</em></td></tr>
+ <tr><td>GT / DIGing</td><td>\( \mathcal O(1/\sqrt T) \)</td><td><em>递减</em></td><td>\( \mathcal O(1/T) \)</td><td>是</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><strong>\( \mathcal O(1/\sqrt T) \)</strong></td><td><span class="win">非递减</span></td><td><span class="win">\( \mathcal O(1/T) \)</span></td><td><span class="win">是</span></td></tr>
+ </table>
+ <div class="box deep"><span class="tag">独一无二的那格</span> TT-EXTRA 是<strong>唯一</strong>三者<em>兼得</em>的一行：固定步长、非凸保证、以及更快的 \( \mathcal O(1/T) \) 一致性误差。这个三元组就是理论上的头条。</div>
+ <div class="footnote">附录表格（光滑非凸目标下的收敛性质）。</div>
+</section>
+
+<!-- D4. 收敛示意图 -->
+<section>
+ <h2>两时间尺度设计换来了什么</h2>
+ <svg viewBox="0 0 640 330" style="width:100%;max-height:44vh">
+  <line x1="70" y1="40" x2="70" y2="272" stroke="#5b6678" stroke-width="2"/>
+  <line x1="70" y1="272" x2="600" y2="272" stroke="#5b6678" stroke-width="2"/>
+  <text x="30" y="150" font-size="15" fill="#12233f" transform="rotate(-90 30 150)" text-anchor="middle">损失</text>
+  <text x="335" y="300" font-size="15" fill="#12233f" text-anchor="middle">通信轮数 →</text>
+  <polyline fill="none" stroke="#b3541e" stroke-width="2.5" points="70,72 100,120 128,98 160,150 192,124 226,168 260,142 300,182 338,158 378,196 418,174 458,200 500,184 545,200 585,194"/>
+  <polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="70,72 120,122 175,162 240,194 320,216 410,229 500,236 585,239"/>
+  <line x1="360" y1="60" x2="392" y2="60" stroke="#1f6feb" stroke-width="3"/>
+  <text x="400" y="65" font-size="14" fill="#12233f">TT-EXTRA —— 固定步长，平滑</text>
+  <line x1="360" y1="84" x2="392" y2="84" stroke="#b3541e" stroke-width="3"/>
+  <text x="400" y="89" font-size="14" fill="#12233f">D-PSGD —— 递减步长，摇摆</text>
+ </svg>
+ <p class="diagcap">示意图（非实测数据）。固定步长下 TT-EXTRA 平滑下降到更低的平台；D-PSGD 的递减步长使它摇摆并停在更高处。</p>
+</section>
+
+<!-- ===================== 第四部分：实验 ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">第四部分</div><h2>实验</h2><p style="font-size:.7em;opacity:.85">理论在实践中真的出现吗？</p></div>
+</section>
+
+<!-- E0. 实验要回答什么 -->
+<section>
+ <h2>实验要回答什么</h2>
+ <p>整个评估围绕<strong>四个具体问题</strong>展开：</p>
+ <ul>
+ <li><strong>(i) 与损失无关吗？</strong>TT-EXTRA 是否是一个横跨多种损失的稳定骨干？</li>
+ <li><strong>(ii) 有竞争力吗？</strong>在匹配预算下能否胜过标准去中心化基线？</li>
+ <li><strong>(iii) 稳健吗？</strong>它对数据偏斜（\( \alpha \)）和网络形状（拓扑）有多敏感？</li>
+ <li><strong>(iv) 可扩展吗？</strong>在更大数据集、更深模型、更多站点上优势还在吗？</li>
+ </ul>
+ <div class="box intuition"><span class="tag">对照表</span> 结果 1 回答 <strong>(i)</strong>，结果 2 回答 <strong>(ii)</strong>，结果 3 回答 <strong>(iii)</strong>，结果 4 + 附录回答 <strong>(iv)</strong>。后面每一张表都是这四个问题之一的数字化。</div>
+</section>
+
+<!-- 26. 设置 -->
+<section>
+ <h2>实验设置</h2>
+ <div class="cols">
+ <div>
+ <ul>
+ <li><strong>数据/模型：</strong>MNIST（小 MLP）、CIFAR-10（CNN）、CIFAR-100（ResNet-18）—— 全部<em>从零、去中心化、无服务器</em>训练。</li>
+ <li><strong>站点：</strong>\(n=10\)，批大小 64；1000 / 2000 / 3000 轮。</li>
+ <li><strong>非 IID</strong> 数据由 Dirichlet 划分（参数 \( \alpha \)；\( \alpha \) 越小越偏斜）。</li>
+ <li><strong>5 个随机种子</strong>，报告均值 ± 标准差。</li>
+ </ul>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">三个指标</span>
+ <strong>损失</strong>（越低拟合越好）、<strong>准确率</strong>（越高越好）、<strong>一致性误差</strong>（越低各站点越一致）。最后一个是去中心化特有的指标 —— 站点间方差。</div>
+ <div class="box statview"><span class="tag">基线</span> D-PSGD、AD-PSGD、EXTRA、GT/DIGing —— 标准去中心化优化器。全部共用完全相同的网络、图和预算，保证公平。</div>
+ </div>
+ </div>
+</section>
+
+<!-- E1. 数据集与模型细节 -->
+<section>
+ <h2>三个数据集与它们的模型</h2>
+ <table>
+ <tr><th>数据集</th><th>是什么</th><th>模型 —— 从零训练</th><th>轮数</th></tr>
+ <tr><td>MNIST</td><td>28×28 灰度数字，10 类</td><td>MLP —— 2 个隐藏层（256, 128），ReLU</td><td>1000</td></tr>
+ <tr><td>CIFAR-10</td><td>32×32 彩色，10 类</td><td>CNN —— 3 个卷积块 + 2 个全连接</td><td>2000</td></tr>
+ <tr><td>CIFAR-100</td><td>32×32 彩色，100 类</td><td>ResNet-18（18 层残差网）</td><td>3000</td></tr>
+ </table>
+ <div class="box intuition"><span class="tag">为何这样排</span> 难度刻意递增：浅网络做简单数字 → 小 CNN → 在 100 类上跑深达 18 层的残差网。若优化器只对玩具问题有效，<strong>ResNet-18 + CIFAR-100 会立刻暴露它</strong>。</div>
+ <div class="footnote">MNIST / CIFAR-10 / CIFAR-100 是标准公开图像基准；每个模型都<em>从零、去中心化、无中央服务器</em>训练。轮数与架构取自论文的设置与超参数表。</div>
+</section>
+
+<!-- E2. Dirichlet 非 IID -->
+<section>
+ <h2>数据怎么发牌：Dirichlet 划分</h2>
+ <p>为使各站点<strong>非 IID</strong>（每个持有不同的类别混合），数据用一个由单一旋钮 \( \alpha \) 控制的 <strong>Dirichlet 分布</strong>来划分：</p>
+ <ul>
+ <li>对每个类别，从 \( \mathrm{Dir}(\alpha) \) 抽一个在 \(n\) 个站点上的比例向量 —— 决定该类别每个站点分到多少。</li>
+ <li><strong>\( \alpha \) 小</strong>（如 0.1）→ 抽样极不均 → 每个站点被<em>少数</em>类别主导（严重偏斜）。</li>
+ <li><strong>\( \alpha \) 大</strong>（→ 1.0 及以上）→ 接近均匀 → 每个站点都像整个总体（近似 IID）。</li>
+ </ul>
+ <div class="box statview"><span class="tag">统计学家视角</span> Dirichlet 是多项分布的<strong>共轭先验</strong>，\( \alpha \) 是它的<strong>集中度参数</strong>。它正是"客户端有多异质"的标准可调旋钮 —— 恰是多站点研究中你想控制的那种站点间分布分散度。</div>
+</section>
+
+<!-- E3. 数据划分示意图 -->
+<section>
+ <h2>划分的图像：偏斜站点 vs 均衡站点</h2>
+ <div class="cols">
+ <div class="center">
+ <svg viewBox="0 0 320 210" style="width:100%;max-height:38vh">
+  <line x1="8" y1="175" x2="312" y2="175" stroke="#8a97a8" stroke-width="1.5"/>
+  <g>
+   <rect x="12" y="55" width="9" height="120" fill="#1f6feb"/><rect x="23" y="165" width="9" height="10" fill="#0e8a6e"/><rect x="34" y="167" width="9" height="8" fill="#b3541e"/><rect x="45" y="163" width="9" height="12" fill="#6b46c1"/><rect x="56" y="167" width="9" height="8" fill="#b3245b"/>
+   <rect x="90" y="165" width="9" height="10" fill="#1f6feb"/><rect x="101" y="55" width="9" height="120" fill="#0e8a6e"/><rect x="112" y="167" width="9" height="8" fill="#b3541e"/><rect x="123" y="165" width="9" height="10" fill="#6b46c1"/><rect x="134" y="167" width="9" height="8" fill="#b3245b"/>
+   <rect x="168" y="167" width="9" height="8" fill="#1f6feb"/><rect x="179" y="165" width="9" height="10" fill="#0e8a6e"/><rect x="190" y="55" width="9" height="120" fill="#b3541e"/><rect x="201" y="167" width="9" height="8" fill="#6b46c1"/><rect x="212" y="165" width="9" height="10" fill="#b3245b"/>
+   <rect x="246" y="165" width="9" height="10" fill="#1f6feb"/><rect x="257" y="167" width="9" height="8" fill="#0e8a6e"/><rect x="268" y="165" width="9" height="10" fill="#b3541e"/><rect x="279" y="55" width="9" height="120" fill="#6b46c1"/><rect x="290" y="167" width="9" height="8" fill="#b3245b"/>
+  </g>
+  <g font-size="12" fill="#5b6678" text-anchor="middle"><text x="38" y="192">站点 1</text><text x="116" y="192">站点 2</text><text x="194" y="192">站点 3</text><text x="272" y="192">站点 4</text></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#b3541e">\( \alpha=0.1 \)</strong> —— 每个站点囤积少数类别</p>
+ </div>
+ <div class="center">
+ <svg viewBox="0 0 320 210" style="width:100%;max-height:38vh">
+  <line x1="8" y1="175" x2="312" y2="175" stroke="#8a97a8" stroke-width="1.5"/>
+  <g>
+   <rect x="12" y="123" width="9" height="52" fill="#1f6feb"/><rect x="23" y="115" width="9" height="60" fill="#0e8a6e"/><rect x="34" y="125" width="9" height="50" fill="#b3541e"/><rect x="45" y="119" width="9" height="56" fill="#6b46c1"/><rect x="56" y="121" width="9" height="54" fill="#b3245b"/>
+   <rect x="90" y="121" width="9" height="54" fill="#1f6feb"/><rect x="101" y="123" width="9" height="52" fill="#0e8a6e"/><rect x="112" y="117" width="9" height="58" fill="#b3541e"/><rect x="123" y="125" width="9" height="50" fill="#6b46c1"/><rect x="134" y="119" width="9" height="56" fill="#b3245b"/>
+   <rect x="168" y="119" width="9" height="56" fill="#1f6feb"/><rect x="179" y="125" width="9" height="50" fill="#0e8a6e"/><rect x="190" y="121" width="9" height="54" fill="#b3541e"/><rect x="201" y="123" width="9" height="52" fill="#6b46c1"/><rect x="212" y="117" width="9" height="58" fill="#b3245b"/>
+   <rect x="246" y="125" width="9" height="50" fill="#1f6feb"/><rect x="257" y="119" width="9" height="56" fill="#0e8a6e"/><rect x="268" y="123" width="9" height="52" fill="#b3541e"/><rect x="279" y="117" width="9" height="58" fill="#6b46c1"/><rect x="290" y="121" width="9" height="54" fill="#b3245b"/>
+  </g>
+  <g font-size="12" fill="#5b6678" text-anchor="middle"><text x="38" y="192">站点 1</text><text x="116" y="192">站点 2</text><text x="194" y="192">站点 3</text><text x="272" y="192">站点 4</text></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#0e8a6e">\( \alpha=1.0 \)</strong> —— 每个站点都镜像整体</p>
+ </div>
+ </div>
+ <div class="box intuition"><span class="tag">这样读</span> 每根柱 = 某个类别在某站点的份额。\( \alpha \) 小则每个站点只有一根高柱（一个几乎没见过其他类别的"专科生"）—— 正是朴素去中心化方法容易漂散的困难区。</div>
+</section>
+
+<!-- E4. 超参数 -->
+<section>
+ <h2>确切配方（超参数）</h2>
+ <table>
+ <tr><th>设置</th><th>取值</th></tr>
+ <tr><td>站点数 \(n\) / 每站批大小</td><td>10 / 64</td></tr>
+ <tr><td>轮数（MNIST / CIFAR-10 / CIFAR-100）</td><td>1000 / 2000 / 3000</td></tr>
+ <tr><td>TT-EXTRA 主步长 \( \beta \) / 对偶步长 \( \rho \)</td><td>0.01 / 0.1 —— 均固定</td></tr>
+ <tr><td>D-PSGD 学习率 / 调度</td><td>0.1，按 \( 1/\sqrt r \) 递减</td></tr>
+ <tr><td>EXTRA 步长</td><td>0.01（固定）</td></tr>
+ <tr><td>权重衰减 / 默认 \( \alpha \) / 默认拓扑</td><td>\(10^{-4}\) / 0.3 / 环</td></tr>
+ </table>
+ <div class="box statview"><span class="tag">可复现</span> 复现所需的一切都已钉死。注意步长两行的关键对比：TT-EXTRA 与 EXTRA 把步长<strong>固定</strong>，而 D-PSGD 必须按 \( 1/\sqrt r \) <em>缩小</em>学习率 —— 下一张解释为什么这重要。</div>
+</section>
+
+<!-- E5. 固定 vs 递减步长 -->
+<section>
+ <h2>固定 vs 递减步长 —— 核心协议分野</h2>
+ <div class="cols">
+ <div class="center" style="flex:1.1">
+ <svg viewBox="0 0 320 210" style="width:100%;max-height:36vh">
+  <line x1="46" y1="30" x2="46" y2="178" stroke="#5b6678" stroke-width="2"/>
+  <line x1="46" y1="178" x2="300" y2="178" stroke="#5b6678" stroke-width="2"/>
+  <text x="22" y="105" font-size="12" fill="#12233f" transform="rotate(-90 22 105)" text-anchor="middle">步长</text>
+  <text x="170" y="200" font-size="12" fill="#12233f" text-anchor="middle">轮数 →</text>
+  <line x1="46" y1="70" x2="300" y2="70" stroke="#1f6feb" stroke-width="3"/>
+  <path d="M46,52 C90,120 150,150 300,168" fill="none" stroke="#b3541e" stroke-width="3"/>
+  <line x1="150" y1="42" x2="182" y2="42" stroke="#1f6feb" stroke-width="3"/><text x="188" y="46" font-size="11" fill="#12233f">固定（TT-EXTRA, EXTRA）</text>
+  <line x1="150" y1="60" x2="182" y2="60" stroke="#b3541e" stroke-width="3"/><text x="188" y="64" font-size="11" fill="#12233f">1/√r（D-PSGD, GT）</text>
+ </svg>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">为何重要</span> 递减步长<em>必然</em>让后期学习慢到爬行 —— 这就是单时间尺度方法换取稳定的代价。TT-EXTRA 反其道，保持一个<strong>激进的固定步长</strong>，让快速对偶回路去吸收分歧。</div>
+ <div class="box statview"><span class="tag">统计学家视角</span> \( 1/\sqrt r \) 是随机逼近的经典 <strong>Robbins–Monro</strong> 调度。TT-EXTRA 打破了这个要求 —— 单次运行内固定，仅按总预算 \(T\) 调。</div>
+ </div>
+ </div>
+</section>
+
+<!-- E6. 匹配预算 -->
+<section>
+ <h2>把比赛办公平：每人每轮只发一条消息</h2>
+ <ul>
+ <li><strong>一切都相同：</strong>对每个方法都用完全相同的网络、批大小、通信图和 <strong>5 个随机种子</strong>。</li>
+ <li><strong>一轮 = 一次交换：</strong>每个方法每轮恰好向邻居发送<strong>一个</strong>完整模型向量、做<strong>一次</strong>本地 SGD 更新。</li>
+ <li><strong>所以轮数即金钱：</strong>因为消息大小对所有方法都相同，"到达目标所需轮数更少"<em>直接</em>换算成更少的网络字节。</li>
+ <li><strong>步长逐方法调：</strong>在留出集上调 —— 每个基线都拿到自己的最佳设置，比较不会偏向 TT-EXTRA。</li>
+ </ul>
+ <div class="box statview"><span class="tag">统计学家视角</span> 这是一个<strong>受控实验</strong>：只让一个因素（优化器）变化，其余干扰因素（数据、图、预算、种子）全部固定 —— 于是结果差异可归因于算法本身，而非设置。</div>
+</section>
+
+<!-- E7. 测量一致性误差 -->
+<section>
+ <h2>"一致性误差"到底怎么测</h2>
+ <p>一致性误差是模型副本的<strong>站点间方差</strong>，每轮重算一次：</p>
+ <p>\[ \text{一致性误差}=\frac1n\sum_{i=1}^n\|x_i-\bar x\|^2,\qquad \bar x=\frac1n\sum_{i=1}^n x_i \]</p>
+ <p>玩具例子，三个标量副本 \( x_1{=}2.0,\ x_2{=}2.2,\ x_3{=}1.8 \)：均值 \( \bar x{=}2.0 \)，误差 \( = \tfrac13(0^2+0.2^2+0.2^2)=0.0267 \)。把副本拉到一起，它便塌向 0。</p>
+ <div class="box statview"><span class="tag">统计学家视角</span> 这<em>就是</em>估计量绕其均值的<strong>方差</strong> —— 去中心化里跨站点分散度的对应物。你将看到的一致性误差曲线，画的正是这个数 vs 轮数（对数刻度）。</div>
+</section>
+
+<!-- E8. 走一遍具体一轮 -->
+<section>
+ <h2>走一遍具体的一轮（站点 \(i\)，MNIST）</h2>
+ <ol>
+ <li><strong>采样：</strong>站点 \(i\) 从自己的数字图像里抽一个大小为 <strong>64</strong> 的小批。</li>
+ <li><strong>本地梯度：</strong>前向 → 交叉熵损失 → 反向传播得到 \( \nabla f_i = J^\top(\mathrm{softmax}(z)-y) \)。</li>
+ <li><strong>与邻居对话：</strong>与环邻居交换当前参数向量，形成一致性修正 \( \rho\,(I-\widetilde W)x \)。</li>
+ <li><strong>读取记忆：</strong>加上对偶拉力 \( A^\top\lambda \) —— 那份关于剩余分歧的运行记录。</li>
+ <li><strong>主步（慢）：</strong>移动模型 \( x_i \leftarrow x_i - \tfrac1\beta(\text{梯度}+\text{对偶}+\text{一致性}) \)。</li>
+ <li><strong>对偶步（快）：</strong>更新记忆 \( \lambda \leftarrow \lambda+\rho A x \)，然后进入下一轮。</li>
+ </ol>
+ <div class="box intuition"><span class="tag">全部诀窍在此</span> 第 1–2 步就是普通 SGD；第 3–6 步是仅有的新增 —— 一次邻居平均加一行记忆更新。这就是论文所说 TT-EXTRA "只需极小改动即可接入现有流水线"。</div>
+</section>
+
+<!-- 27. 六损失表 + 图 -->
+<section>
+ <h2>结果 1 —— 一个优化器，六种损失全收敛</h2>
+ <div class="cols">
+ <div style="flex:1.1">
+ <figure><img src="figures/loss_curves_all.png" alt="六种损失的损失曲线" style="max-height:44vh">
+ <figcaption>全部六种损失（MSE、逻辑、交叉熵、平方 hinge、Huber、InfoNCE）平滑下降并稳定 —— 在<strong>单一固定步长</strong>下，无需逐损失重新调参。</figcaption></figure>
+ </div>
+ <div>
+ <table>
+ <tr><th>损失</th><th>最终损失</th><th>一致性误差</th></tr>
+ <tr><td>MSE</td><td>0.013</td><td>1.7e-4</td></tr>
+ <tr><td>逻辑</td><td>0.187</td><td>1.5e-4</td></tr>
+ <tr><td>交叉熵</td><td>0.094</td><td>1.3e-4</td></tr>
+ <tr><td>平方 hinge</td><td>0.241</td><td>1.5e-4</td></tr>
+ <tr><td>Huber</td><td>0.121</td><td>1.4e-4</td></tr>
+ <tr><td>InfoNCE</td><td>0.648</td><td>1.8e-4</td></tr>
+ </table>
+ <div class="box result"><span class="tag">要点</span> "统一处理"不只是嘴上说：同一个算法在<strong>回归、分类、对比</strong>目标上都<strong>稳定</strong>。</div>
+ </div>
+ </div>
+ <div class="footnote">MNIST，非 IID。交叉熵准确率 91.2%；InfoNCE 用下游线性探针评估（见后一张）。</div>
+</section>
+
+<!-- E9. InfoNCE 线性探针 -->
+<section>
+ <h2>结果 1b —— 对比学习检验（InfoNCE + 线性探针）</h2>
+ <p>InfoNCE 没有标签，所以"准确率"用<strong>线性探针协议</strong>来测：去中心化训练后，<em>冻结</em>编码器，只在其特征之上训练一个线性分类器。特征越好 ⇒ 探针准确率越高。</p>
+ <table>
+ <tr><th>方法 + InfoNCE</th><th>线性探针准确率 ↑</th><th>一致性误差 ↓</th></tr>
+ <tr><td>D-PSGD</td><td>82.4%</td><td>6.3e-4</td></tr>
+ <tr><td>EXTRA</td><td>85.1%</td><td>3.1e-4</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">87.6%</span></td><td><span class="win">1.7e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">怎么读</span> 即便对<strong>无标签</strong>的对比目标，TT-EXTRA 也学到最有用的表征（比 EXTRA 高 +2.5 点），同时保持最低分歧 —— "与损失无关"的主张一路延伸到自监督学习。</div>
+</section>
+
+<!-- 28. 基线表 -->
+<section>
+ <h2>结果 2 —— 胜过每一个去中心化基线</h2>
+ <table>
+ <tr><th>方法</th><th>系统</th><th>损失 ↓</th><th>准确率 ↑</th><th>一致性误差 ↓</th></tr>
+ <tr><td>FedAvg</td><td>中心化参考</td><td>0.087</td><td>91.4%</td><td>—</td></tr>
+ <tr><td>SCAFFOLD</td><td>中心化参考</td><td>0.079</td><td>92.0%</td><td>—</td></tr>
+ <tr><td>D-PSGD</td><td>去中心化</td><td>0.219</td><td>87.4%</td><td>6.7e-4</td></tr>
+ <tr><td>AD-PSGD</td><td>去中心化</td><td>0.182</td><td>88.6%</td><td>4.9e-4</td></tr>
+ <tr><td>EXTRA</td><td>去中心化</td><td>0.135</td><td>90.1%</td><td>3.1e-4</td></tr>
+ <tr><td>GT/DIGing</td><td>去中心化</td><td>0.106</td><td>90.9%</td><td>1.7e-4</td></tr>
+ <tr><td><strong>TT-EXTRA（我们）</strong></td><td>去中心化</td><td><span class="win">0.094</span></td><td><span class="win">91.2%</span></td><td><span class="win">1.3e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">怎么读</span> 在所有去中心化方法中损失最低、准确率最高、一致性误差最低 —— 而且它<strong>几乎追平了中心化服务器方案的上界</strong>（91.2% vs 91.4–92.0%），<em>却完全无需服务器</em>。</div>
+ <div class="footnote">MNIST 交叉熵，\( \alpha{=}0.3 \)，\( n{=}10 \)，5 个种子。中心化方法作为参考天花板。</div>
+</section>
+
+<!-- 29. MNIST 收敛图 -->
+<section>
+ <h2>结果 2（图示）—— 更快、更平滑的下降</h2>
+ <figure>
+ <img src="figures/loss_convergence.png" alt="MNIST 收敛 vs 基线" style="max-height:44vh">
+ <figcaption>MNIST 训练损失 vs 轮数。<strong>TT-EXTRA（蓝）</strong>下降最快、稳定得最低；<strong>D-PSGD（红）</strong>最慢也最抖 —— 它的递减步长让它摇摆。达到相同准确率，TT-EXTRA 花的通信轮数少得多（附录量化）。</figcaption>
+ </figure>
+</section>
+
+<!-- 30a. 异质性扫描 -->
+<section>
+ <h2>结果 3a —— 对数据偏斜稳健</h2>
+ <table>
+ <tr><th>异质性（\( \rho_w{=}0.683 \)）</th><th>损失 ↓</th><th>准确率 ↑</th><th>一致性误差 ↓</th></tr>
+ <tr><td>\( \alpha=0.1 \)（极非 IID）</td><td>0.149</td><td>88.0%</td><td>2.7e-4</td></tr>
+ <tr><td>\( \alpha=0.3 \)</td><td>0.121</td><td>89.4%</td><td>1.8e-4</td></tr>
+ <tr><td>\( \alpha=0.5 \)</td><td>0.108</td><td>90.3%</td><td>1.6e-4</td></tr>
+ <tr><td>\( \alpha=1.0 \)（IID）</td><td>0.094</td><td>91.4%</td><td>1.1e-4</td></tr>
+ </table>
+ <div class="box result"><span class="tag">趋势</span> 即便在<strong>严重数据偏斜</strong>（\( \alpha{=}0.1 \)）下也只是温和退化（88.0% vs IID 的 91.4%）—— 优化器在整个异质性区间都保持稳定。</div>
+</section>
+
+<!-- 30b. 拓扑扫描 -->
+<section>
+ <h2>结果 3b —— 对网络形状稳健</h2>
+ <table>
+ <tr><th>拓扑（\( \alpha{=}0.3 \)）</th><th>\( \rho_w \)</th><th>损失 ↓</th><th>准确率 ↑</th><th>一致性误差 ↓</th></tr>
+ <tr><td>环（稀疏）</td><td>0.951</td><td>0.121</td><td>89.6%</td><td>2.7e-4</td></tr>
+ <tr><td>2D 网格</td><td>0.892</td><td>0.107</td><td>90.5%</td><td>2.0e-4</td></tr>
+ <tr><td>随机几何图</td><td>0.764</td><td>0.099</td><td>90.9%</td><td>1.5e-4</td></tr>
+ <tr><td>Erdős–Rényi（稠密）</td><td>0.683</td><td>0.094</td><td>91.2%</td><td>1.3e-4</td></tr>
+ </table>
+ <div class="box result"><span class="tag">趋势</span> 准确率随连接度变化：连接更好的图（\(\rho_w\) 更小）→ 一致性误差更低、准确率更高 —— <strong>与谱间隙理论预测完全一致</strong>。</div>
+</section>
+
+<!-- 31. 一致性误差图 -->
+<section>
+ <h2>结果 3（图示）—— 一致性误差吻合理论</h2>
+ <figure>
+ <img src="figures/consensus_error.png" alt="不同拓扑的一致性误差 vs 轮数" style="max-height:44vh">
+ <figcaption>站点间分歧 vs 轮数（对数刻度）。所有拓扑都把它压向 \(10^{-4}\)；连接更好的图稳定得更低。各条差距按 \( \mathcal O(1/(1-\rho_w)^2) \) 缩放 —— 与证明中出现的谱间隙依赖一致。<strong>理论与实验对上了。</strong></figcaption>
+ </figure>
+</section>
+
+<!-- 32a. CIFAR 扩展表 -->
+<section>
+ <h2>结果 4 —— 扩到真实模型（CIFAR-10/100）</h2>
+ <table>
+ <tr><th>方法</th><th>CIFAR-10 ↑</th><th>CIFAR-100 ↑</th></tr>
+ <tr><td>FedAvg（中心参考）</td><td>78.6%</td><td>50.4%</td></tr>
+ <tr><td>SCAFFOLD（中心参考）</td><td>79.2%</td><td>51.6%</td></tr>
+ <tr><td>D-PSGD</td><td>67.9%</td><td>37.4%</td></tr>
+ <tr><td>EXTRA</td><td>73.8%</td><td>43.7%</td></tr>
+ <tr><td>GT/DIGing</td><td>75.1%</td><td>45.2%</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">77.4%</span></td><td><span class="win">47.3%</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">越难越显</span> 在更深的模型（ResNet-18）上对基线的领先<strong>拉大</strong>：CIFAR-100 上比次优去中心化方法高 +2.1 点，追平了与服务器的大部分差距。</div>
+ <div class="footnote">对比检验：InfoNCE 线性探针准确率 87.6%（TT-EXTRA）vs 85.1%（EXTRA）vs 82.4%（D-PSGD）。</div>
+</section>
+
+<!-- E10. CIFAR 损失/一致性细节 -->
+<section>
+ <h2>结果 4b —— 准确率背后的损失与一致性列</h2>
+ <table style="font-size:.62em">
+ <tr><th>方法</th><th>C-10 损失 ↓</th><th>C-10 一致 ↓</th><th>C-100 损失 ↓</th><th>C-100 一致 ↓</th></tr>
+ <tr><td>D-PSGD</td><td>0.628</td><td>8.1e-4</td><td>2.11</td><td>1.2e-3</td></tr>
+ <tr><td>AD-PSGD</td><td>0.546</td><td>6.0e-4</td><td>1.87</td><td>9.7e-4</td></tr>
+ <tr><td>EXTRA</td><td>0.461</td><td>3.6e-4</td><td>1.64</td><td>6.0e-4</td></tr>
+ <tr><td>GT/DIGing</td><td>0.426</td><td>2.9e-4</td><td>1.55</td><td>4.5e-4</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">0.358</span></td><td><span class="win">1.7e-4</span></td><td><span class="win">1.34</span></td><td><span class="win">2.6e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">越深越是同一个故事</span> 在 CNN 和 ResNet-18 上，TT-EXTRA 都保持最低训练损失<em>和</em>最低一致性误差 —— 准确率领先并非运气，是整个优化都更紧。</div>
+ <div class="footnote">CIFAR-10（CNN）/ CIFAR-100（ResNet-18），\( \alpha{=}0.3 \)，\( n{=}10 \)，5 个种子。中心化参考：FedAvg/SCAFFOLD 损失 0.324 / 0.308（C-10）与 1.21 / 1.16（C-100），无一致性误差。</div>
+</section>
+
+<!-- 32b. CIFAR 收敛图 -->
+<section>
+ <h2>结果 4（图示）—— 深度模型上依然稳定</h2>
+ <figure>
+ <img src="figures/cifar_convergence.png" alt="CIFAR 收敛" style="max-height:44vh">
+ <figcaption>训练损失 vs 轮数。TT-EXTRA（红）在 CIFAR-10（CNN）和 CIFAR-100（ResNet-18）上全程最低，<strong>固定步长下稳定</strong>，而 D-PSGD 会尖峰跳动。</figcaption></figure>
+</section>
+
+<!-- ===================== 第五部分：附录 ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">第五部分</div><h2>难啃的问题我们也查了</h2><p style="font-size:.7em;opacity:.85">附录：一位严谨审稿人会要求的压力测试。</p></div>
+</section>
+
+<!-- 33. 通信效率 -->
+<section>
+ <h2>深度 1 —— 通信效率</h2>
+ <p>在去中心化学习里，每一轮都要一条网络消息。所以"到达目标准确率所需轮数"才是真实成本。目标 = MNIST 上 88%：</p>
+ <table>
+ <tr><th>方法</th><th>到 88% 准确率所需轮数</th><th>发散率</th><th>步长</th></tr>
+ <tr><td>D-PSGD</td><td>920 ± 28</td><td>3 / 5 个种子摇摆</td><td>递减</td></tr>
+ <tr><td>EXTRA</td><td>640 ± 19</td><td>1 / 5</td><td>固定</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">410 ± 14</span></td><td><span class="win">0 / 5</span></td><td>固定</td></tr>
+ </table>
+ <div class="box result"><span class="tag">便宜 2.2 倍</span> TT-EXTRA 用 <strong>410 轮 vs D-PSGD 的 920 轮</strong>达标 —— 不到一半的通信 —— 且在 5 个种子上<strong>从不</strong>震荡，而 D-PSGD 在 5 个里有 3 个摇摆。</div>
+</section>
+
+<!-- E11. 字节通信 -->
+<section>
+ <h2>深度 1b —— 从轮数到千兆字节</h2>
+ <p>因为每个方法每轮都发送同样大小的模型一次，轮数可直接换算成字节。在 MNIST MLP 上（约 0.24M 参数，fp32，ER 图，平均度 3.6），一轮 ≈ <strong>3.4 MB</strong> 的每客户端点对点流量：</p>
+ <table>
+ <tr><th>方法</th><th>到 88% 所需轮数</th><th>每客户端总流量</th></tr>
+ <tr><td>D-PSGD</td><td>920</td><td>3.13 GB</td></tr>
+ <tr><td>EXTRA</td><td>640</td><td>2.18 GB</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">410</span></td><td><span class="win">1.39 GB</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">少 1.6–2.3 倍数据</span> 更少的轮数不是抽象概念 —— 而是每客户端真正在网上搬运的 <strong>1.39 GB vs 3.13 GB</strong>。而且由于压缩对所有方法作用相同，即便叠加梯度压缩，这份节省（差常数因子）依然保留。</div>
+</section>
+
+<!-- 34. n=100 扩展 -->
+<section>
+ <h2>深度 2 —— 到 100 个站点优势还在吗？</h2>
+ <table>
+ <tr><th>方法</th><th>\(n{=}10\) 准确率</th><th>\(n{=}10\) 一致</th><th>\(n{=}100\) 准确率</th><th>\(n{=}100\) 一致</th></tr>
+ <tr><td>D-PSGD</td><td>87.5%</td><td>6.8e-4</td><td>84.6%</td><td>1.9e-3</td></tr>
+ <tr><td>EXTRA</td><td>90.2%</td><td>2.9e-4</td><td>87.9%</td><td>9.7e-4</td></tr>
+ <tr><td>GT/DIGing</td><td>90.8%</td><td>1.8e-4</td><td>88.6%</td><td>7.4e-4</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">91.3%</span></td><td><span class="win">1.2e-4</span></td><td><span class="win">89.4%</span></td><td><span class="win">5.1e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">经得起</span> 环形网络从 10→100 个站点，谱间隙恶化约 5 倍，所有人的一致性误差都上涨 —— 但 TT-EXTRA <strong>保持统计显著的领先</strong>（89.4% vs 88.6%，配对 \(p<0.05\)）。一致性误差恰按 \( \propto 1/(1-\rho_w) \) 增长，与理论预测一致。</div>
+</section>
+
+<!-- 35. 有界参数检验 -->
+<section>
+ <h2>深度 3 —— 那个关键假设真的成立吗？</h2>
+ <p>证明需要有界权重 \( \|\theta\|\le R \)。这是空想吗？他们在训练全程<strong>实测</strong>了它（权重衰减 + 梯度裁剪，无显式投影）：</p>
+ <table>
+ <tr><th>设定</th><th>初始 \( \|\theta\| \)</th><th>训练末最大值</th><th>隐式界 \(R\)</th></tr>
+ <tr><td>MNIST MLP（1000 轮）</td><td>9.3</td><td>14.7</td><td>15</td></tr>
+ <tr><td>CIFAR-10 CNN（2000 轮）</td><td>26.1</td><td>41.8</td><td>45</td></tr>
+ <tr><td>CIFAR-100 ResNet-18（3000 轮）</td><td>78.4</td><td>132.5</td><td>140</td></tr>
+ </table>
+ <div class="box deep"><span class="tag">诚实且验证</span> 权重范数最多增长约 1.7 倍便<strong>稳定下来</strong> —— 假设不是空谈，而是被经验满足。这正是统计学家所看重的那种假设核查。</div>
+</section>
+
+<!-- 36. 收敛速率图 + 证明梗概 -->
+<section>
+ <h2>深度 4 —— 经验速率吻合证明</h2>
+ <div class="cols">
+ <div>
+ <figure><img src="figures/convergence_rate.png" alt="经验 vs 理论速率" style="max-height:42vh">
+ <figcaption>双对数图。实测梯度范数（左）贴着 \( \mathcal O(1/\sqrt T) \) 参考线；实测一致性误差（右）贴着更快的 \( \mathcal O(1/T) \) 线。斜率与定理相符。</figcaption></figure>
+ </div>
+ <div>
+ <div class="box keyidea"><span class="tag">证明三步走</span>
+ <strong>(1)</strong> 构造一个 <strong>Lyapunov 函数</strong> \( \mathcal L^r \) = 损失 + 加权一致性误差 + 加权对偶能量。<strong>(2)</strong> 证明它<strong>每步递减</strong>（差一个梯度噪声项）。<strong>(3)</strong> 对 \(T\) 轮<strong>望远镜求和并平均</strong>；取 \( \beta=\mathcal O(\sqrt T) \) 得到 \( \mathcal O(1/\sqrt T) \) 速率。</div>
+ <div class="box statview"><span class="tag">统计学家视角</span> 一个 Lyapunov / 上鞅论证 —— 期望上递减的势函数，正是证明 SGD 收敛所用的工具。</div>
+ </div>
+ </div>
+</section>
+
+<!-- ===================== 第六部分：收尾 ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">第六部分</div><h2>为何深刻 · 局限 · 要点</h2></div>
+</section>
+
+<!-- 37. 为何深刻 -->
+<section>
+ <h2>为何这是深刻，而不只是一次应用</h2>
+ <div class="box deep"><span class="tag">1 · 松开了一个真实的"不可能"</span> 以往去中心化方法被迫取舍：<em>要么</em>非凸安全、<em>要么</em>固定步长、<em>要么</em>低一致性误差。TT-EXTRA <strong>三者兼得</strong> —— 两时间尺度的拆分正是打破这个三难的关键。</div>
+ <div class="box deep"><span class="tag">2 · 优化器 ⟂ 任务</span> "优化器从不变，只有局部梯度换插进来"这种干净的分离，让它成为可复用的<strong>骨干</strong>，而非一次性方案。这种正交性是设计洞见，不只是工程。</div>
+ <div class="box deep"><span class="tag">3 · 假设是被认证的，不是被假定的</span> 复合光滑性引理<em>证明</em>了六种真实损失在真实网络上满足 TT-EXTRA 的前提 —— 然后又<strong>实测</strong>了有界性来佐证。理论与证据闭成一个环。</div>
+</section>
+
+<!-- 38. 局限 -->
+<section>
+ <h2>诚实的局限</h2>
+ <div class="box warnbox"><span class="tag">理论注意</span> 保证需要有界权重 \( \|\theta\|\le R \)（经验成立，非强制）以及按预算 \(T\) 调的步长 —— 单次运行内固定，但<em>并非</em>严格 Robbins–Monro 意义上的在线。</div>
+ <div class="box warnbox"><span class="tag">规模与范围</span> 在 \(n{=}10\)（附录里 \(n{=}100\)）测试；真正的跨设备（\(10^3\!-\!10^4\) 部手机）未测。只有图像 + 对比任务；Transformer 语言模型在理论覆盖内但未跑。</div>
+ <div class="box warnbox"><span class="tag">被假设掉的</span> 同步通信 —— 无掉队者、无对抗（拜占庭）节点、暂无正式差分隐私核算。这些被列为未来工作。</div>
+ <div class="box statview"><span class="tag">为何要明说</span> 说清保证成立的确切区间 —— 以及不成立之处 —— 是科学上成熟的做法。这是优点，不是道歉。</div>
+</section>
+
+<!-- 39. 要点 -->
+<section>
+ <h2>要点</h2>
+ <ul>
+ <li><strong>问题：</strong>许多站点、私有非 IID 数据、无中央服务器 —— 可证地就一个模型达成一致。</li>
+ <li><strong>思想：</strong><strong>两个步长</strong> —— 追一致比动模型更快 —— 于是固定步长即便在非凸深度网络上也保持稳定。</li>
+ <li><strong>收益：</strong>一个横跨<strong>六种损失</strong>的单一优化器，胜过每个去中心化基线（且几乎追平服务器），配一个吻合的 <strong>\( \mathcal O(1/\sqrt T) \)</strong> 证明与诚实的假设核查。</li>
+ </ul>
+ <div class="box statview"><span class="tag">一句话"所以呢"</span>
+ 这是<strong>带一致性约束的分布式估计</strong>，由一个两时间尺度的拉格朗日法求解 —— 站点间方差被可证地驱向零，而且比拟合本身收敛得更快。</div>
+ <div class="center" style="margin-top:.5em"><span class="big">谢谢 · 欢迎提问</span></div>
+</section>
+
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/plugin/notes/notes.min.js"></script>
+<script>
+window.MathJax = { tex:{inlineMath:[['\\(','\\)']], displayMath:[['\\[','\\]']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+Reveal.initialize({
+ hash:true, slideNumber:'c/t', width:1280, height:800, margin:0.045,
+ transition:'slide', controls:true, progress:true, center:true,
+ plugins:[ RevealNotes ]
+});
+</script>
+</body>
+</html>

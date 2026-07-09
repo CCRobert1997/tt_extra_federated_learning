@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TT-EXTRA · Decentralized Federated Learning</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/white.min.css" id="theme">
+<style>
+:root{
+ --ink:#1a2233; --muted:#5b6678; --accent:#1f6feb; --accent2:#0e8a6e;
+ --warn:#b3541e; --bg:#ffffff; --soft:#f4f7fb; --line:#dbe3ee;
+}
+.reveal{font-family:-apple-system,"Segoe UI",Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+ font-size:30px; color:var(--ink);}
+.reveal h1,.reveal h2,.reveal h3,.reveal h4{color:var(--ink); font-weight:750; letter-spacing:-.01em; text-transform:none; margin-bottom:.35em; line-height:1.15;}
+.reveal h1{font-size:1.9em;} .reveal h2{font-size:1.35em;} .reveal h3{font-size:1.08em; color:var(--accent);}
+.reveal section{text-align:left;}
+.reveal .slides section .fragment.highlight-current-blue.current-fragment{color:var(--accent);}
+.reveal p,.reveal li{line-height:1.4;}
+.reveal ul,.reveal ol{margin-left:1em; width:100%;}
+.reveal li{margin:.28em 0;}
+.reveal strong{color:var(--accent); font-weight:700;}
+.reveal em{color:var(--warn); font-style:normal; font-weight:600;}
+.reveal a{color:var(--accent);}
+.reveal small,.reveal .cite{color:var(--muted); font-size:.62em;}
+
+/* ---- title slide ---- */
+.title-slide{display:flex; flex-direction:column; justify-content:center; height:100%;}
+.title-slide .kicker{color:var(--accent); font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.62em;}
+.title-slide h1{font-size:1.7em; margin:.25em 0;}
+.title-slide .tagline{color:var(--muted); font-size:.82em; max-width:22em;}
+.title-slide .byline{margin-top:1.2em; color:var(--ink); font-size:.7em;}
+.title-slide .venue{color:var(--muted); font-size:.6em;}
+
+/* ---- section divider ---- */
+.divider{background:linear-gradient(135deg,#12233f,#1f6feb); height:100%; display:flex; flex-direction:column; justify-content:center; margin:-40px; padding:40px 80px; border-radius:0;}
+.divider h2, .divider h1, .divider p, .divider .kicker{color:#fff !important;}
+.divider .kicker{opacity:.8; letter-spacing:.08em; text-transform:uppercase; font-size:.6em; font-weight:700;}
+.divider h2{font-size:1.8em; border:none;}
+
+/* ---- callout boxes ---- */
+.box{border-radius:14px; padding:.7em 1em; margin:.5em 0; border:1px solid var(--line); background:var(--soft); font-size:.9em;}
+.box .tag{display:inline-block; font-size:.6em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:.15em .6em; border-radius:20px; margin-bottom:.35em;}
+.intuition{background:#eef5ff; border-color:#cfe0fb;} .intuition .tag{background:var(--accent); color:#fff;}
+.statview{background:#eafaf4; border-color:#c7ecdd;} .statview .tag{background:var(--accent2); color:#fff;}
+.keyidea{background:#fff7ec; border-color:#f3dcbb;} .keyidea .tag{background:var(--warn); color:#fff;}
+.result{background:#f3f0ff; border-color:#ddd4f7;} .result .tag{background:#6b46c1; color:#fff;}
+.deep{background:#fdeef2; border-color:#f6cdd9;} .deep .tag{background:#b3245b; color:#fff;}
+.warnbox{background:#fff4f0; border-color:#f6cdbb;} .warnbox .tag{background:var(--warn); color:#fff;}
+
+/* ---- layout helpers ---- */
+.cols{display:flex; gap:1.1em; align-items:flex-start;}
+.cols > *{flex:1; min-width:0;}
+.center{text-align:center;}
+.big{font-size:1.5em; font-weight:750; color:var(--accent); line-height:1.2;}
+.lead{font-size:1.05em; color:var(--ink);}
+figure{margin:.3em auto; text-align:center;}
+figure img{max-height:44vh; width:auto; border-radius:10px; border:1px solid var(--line); background:#fff;}
+svg{max-width:100%;}
+.diagcap{color:var(--muted); font-size:.6em; margin-top:.35em; text-align:center;}
+figcaption{color:var(--muted); font-size:.6em; margin-top:.35em;}
+.reveal table{font-size:.68em; margin:.3em auto; border-collapse:collapse; width:100%;}
+.reveal table th{background:#12233f; color:#fff; padding:.35em .5em; font-weight:700;}
+.reveal table td{padding:.3em .5em; border-bottom:1px solid var(--line);}
+.reveal table tr:nth-child(even) td{background:var(--soft);}
+.win{color:var(--accent2); font-weight:700;}
+.reveal .slide-number{background:transparent; color:var(--muted); font-size:14px;}
+.pill{display:inline-block; background:var(--soft); border:1px solid var(--line); border-radius:20px; padding:.1em .7em; font-size:.72em; margin:.15em;}
+.footnote{margin-top:.6em; display:block; clear:both; color:var(--muted); font-size:.5em;}
+kbd{background:#12233f;color:#fff;border-radius:5px;padding:.05em .4em;font-size:.8em;}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1. TITLE -->
+<section class="title-slide" data-background-color="#ffffff">
+ <div class="kicker">Distributed Optimization · Federated Learning · Non-Convex Theory</div>
+ <h1>Decentralized Federated Learning via TT-EXTRA</h1>
+ <p class="tagline">Many sites train one shared model, talking only to neighbors — no central server — and it is <strong>provably</strong> guaranteed to converge, even for the wiggly loss surfaces of deep networks.</p>
+ <div class="byline"><strong>Anonymous</strong><br><span class="venue"></span></div>
+</section>
+
+<!-- 2. 30-SECOND VERSION -->
+<section>
+ <h2>The 30-second version</h2>
+ <div class="box intuition"><span class="tag">In one breath</span>
+ Imagine 10 hospitals that each hold private patient data and want to fit <em>one shared</em> prediction model — but no hospital is allowed to send its raw data anywhere, and there is <strong>no trusted central computer</strong>. Each site only whispers a summary to its neighbors on a network. We use an algorithm, <strong>TT-EXTRA</strong>, that lets them all drift to the <strong>same</strong> good model, with a <strong>mathematical guarantee</strong> it will work.</div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ This is <strong>distributed estimation with a consensus constraint</strong>: sites hold different samples, compute local estimates, and must agree on one common parameter vector. The "consensus error" is exactly the <strong>between-site variance</strong> of their estimates — we want it to vanish.</div>
+</section>
+
+<!-- 3. ROADMAP -->
+<section>
+ <h2>Roadmap</h2>
+ <ul>
+ <li><strong>Background from zero</strong>what "training a model" means, what a neural network is, gradient descent, non-convex loss, federated &amp; decentralized learning, the consensus problem <span class="pill">~12 slides</span></li>
+ <li><strong>The key idea</strong>one algorithm, two step-sizes ("two timescales")</li>
+ <li><strong>The method &amp; theory</strong>the update equations, the six loss functions, the convergence guarantee</li>
+ <li><strong>Experiments</strong>MNIST, CIFAR-10/100; beats every decentralized baseline</li>
+ <li><strong>Appendix depth</strong>communication cost, scaling to 100 sites, assumption checks, proof sketch</li>
+ <li><strong>Why it's deep · honest limits · takeaways</strong></li>
+ </ul>
+ <div class="box intuition"><span class="tag">Promise</span> By the end of Background you will <em>feel</em> the problem in your gut before we write a single algorithm line.</div>
+</section>
+
+<!-- ===================== PART 1: BACKGROUND ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">Part 1 · The big section</div><h2>Background: from zero</h2>
+ <p style="font-size:.7em;opacity:.85">Every ML term explained with an analogy and a statistics anchor.</p></div>
+</section>
+
+<!-- 4. What is training a model -->
+<section>
+ <h2>What does "training a model" even mean?</h2>
+ <p>A model is a function \( s_\theta(x) \) that turns an input \(x\) (an image, a record) into a prediction. It has <strong>knobs</strong> \(\theta\) — millions of numbers we get to choose.</p>
+ <p><strong>Training</strong> = turning the knobs so the predictions match the data. We measure "how wrong" with a <strong>loss</strong> \( \ell \), and search for the \(\theta\) that makes total loss small:</p>
+ <p>\[ \min_{\theta}\; F(\theta) = \frac{1}{n}\sum_{i=1}^n f_i(\theta), \qquad f_i(\theta)=\text{average loss on site } i\text{'s data} \]</p>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ This is <strong>M-estimation</strong>: minimize an empirical risk over a parameter. Least squares is the special case \( \ell(s,y)=\tfrac12\|s-y\|^2 \). The novelty here is <em>who holds the data</em> and <em>who is allowed to compute</em>.</div>
+</section>
+
+<!-- 5. What is a neural network -->
+<section>
+ <h2>What is a "neural network"? (just a flexible function)</h2>
+ <div class="cols">
+ <div>
+ <p>Don't picture a brain. Picture a <strong>very flexible regression function</strong> built by stacking simple pieces:</p>
+ <p>\[ s_\theta(x) = g_L(\,\cdots g_2(g_1(x)))\, \]</p>
+ <p>each layer \( g_k(u) = \sigma(W_k u + b_k) \) is a linear map \(W_k\) followed by a simple nonlinearity \( \sigma \) (e.g. \( \max(0,\cdot) \)).</p>
+ <p>The knobs \(\theta\) = all the weight matrices \(W_k\) and offsets \(b_k\), stacked into one long vector in \( \mathbb{R}^p \), \(p\) in the millions.</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ A neural net is <strong>basis-function regression with learned basis functions</strong>. Like a spline or a random-feature model — but the features are fit to the data instead of fixed in advance. Very expressive, at the cost of a <em>non-convex</em> fitting problem (next slides).</div>
+ </div>
+ </div>
+</section>
+
+<!-- 6. Gradient descent -->
+<section>
+ <h2>How do we turn the knobs? Gradient descent</h2>
+ <div class="cols">
+ <div>
+ <p>The loss \(F(\theta)\) is a <strong>landscape</strong> over the parameter space: height = how wrong we are. We want the lowest valley.</p>
+ <p>The <strong>gradient</strong> \( \nabla F(\theta) \) points uphill (steepest ascent). So we step <em>downhill</em>:</p>
+ <p>\[ \theta \leftarrow \theta - \eta\,\nabla F(\theta) \]</p>
+ <p>\( \eta \) = the <strong>step size</strong> (a.k.a. learning rate) — how big a step we take each time.</p>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">Intuition</span>
+ A hiker in fog: feel the local slope, take a step downhill, repeat. Too big a step → you overshoot and bounce; too small → you crawl forever.</div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ Identical to iteratively reweighted / steepest-descent fitting. The step size \(\eta\) is the tuning that controls the bias–stability trade-off of the optimizer, not of the estimator.</div>
+ </div>
+ </div>
+</section>
+
+<!-- 7. Stochastic gradient -->
+<section>
+ <h2>One practical twist: stochastic gradients</h2>
+ <p>Computing \( \nabla F \) over <em>all</em> data each step is expensive. Instead we estimate it from a small random <strong>mini-batch</strong> \(B\) of examples:</p>
+ <p>\[ \nabla f_i(\theta)\;\approx\;\frac{1}{|B|}\sum_{\xi\in B}\nabla_\theta \ell(s_\theta(\xi)) \]</p>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ This is a <strong>noisy but unbiased estimate</strong> of the true gradient — a Monte-Carlo subsample. Its variance \( \sigma^2 \) is a headline quantity in all convergence theorems (it appears in ours). More noise ⇒ slower, wobblier descent.</div>
+ <div class="box intuition"><span class="tag">Intuition</span> The hiker now reads the slope from a quick, noisy glance instead of a full survey. Cheaper per step, but the steps jitter.</div>
+</section>
+
+<!-- 8. Convex vs non-convex -->
+<section>
+ <h2>Convex vs. non-convex: why deep learning is hard</h2>
+ <div class="cols">
+ <div>
+ <p><strong>Convex</strong> loss = a single smooth bowl. Any downhill walk reaches the unique global minimum. Linear/logistic regression live here. Theory is easy.</p>
+ <p><strong>Non-convex</strong> loss = a mountain range: many valleys, ridges, saddles. Neural networks are deeply non-convex. Downhill walking only promises a <strong>local</strong> resting point.</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ Convex = the log-likelihood of a GLM (one MLE). Non-convex = a mixture likelihood with many modes: the optimizer can land in any of them, and guarantees weaken from "finds the optimum" to "finds a <strong>stationary point</strong>" where \( \nabla F=0 \).</div>
+ <div class="box keyidea"><span class="tag">Why it matters</span> Classical decentralized methods were proven for the <em>convex</em> bowl. Deep FL is the mountain range. That gap is the paper's target.</div>
+ </div>
+ </div>
+</section>
+
+<!-- 9. Federated learning -->
+<section>
+ <h2>Now the twist: the data is not in one place</h2>
+ <p>Phones, hospitals, banks each hold <strong>private</strong> data they cannot or will not ship to a central server (privacy, law, bandwidth). Yet together they could train a far better model.</p>
+ <p><strong>Federated learning (FL)</strong>: train a shared model by exchanging <em>model updates</em>, never raw data.</p>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ Think <strong>meta-analysis / multi-site studies</strong>: each site has its own sample from its own distribution \( \mathcal D_i \) (samples are <strong>not identically distributed</strong> across sites — "non-IID"), and we want one pooled estimate <em>without</em> pooling the raw records.</div>
+</section>
+
+<!-- 10. Centralized FL and its problems -->
+<section>
+ <h2>The usual FL setup — and why it's fragile</h2>
+ <div class="cols">
+ <div>
+ <p><strong>Centralized FL:</strong> a central <em>server</em> collects everyone's local update, averages them, sends the new model back. Repeat. (This is FedAvg.)</p>
+ <p>But the server is:</p>
+ <ul>
+ <li>a <strong>single point of failure</strong> (it dies → everything stops)</li>
+ <li>a <strong>communication bottleneck</strong> (all traffic funnels through it)</li>
+ <li>a <strong>trust assumption</strong> (everyone must trust one operator)</li>
+ </ul>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">Intuition</span>
+ A classroom where every student must whisper only to the teacher, who repeats a summary to the class. If the teacher is out sick — or eavesdropping — the whole scheme breaks.</div>
+ </div>
+ </div>
+</section>
+
+<!-- 11. Decentralized FL -->
+<section>
+ <h2>Decentralized FL: throw away the server</h2>
+ <div class="cols">
+ <div>
+ <p>Put the sites on a <strong>communication graph</strong> \( \mathcal G=(\mathcal V,\mathcal E) \). Each site (node) talks <strong>only to its neighbors</strong>peer-to-peer, no server.</p>
+ <p>Each site \(i\) keeps its <strong>own copy</strong> \( x_i \) of the model. It alternates:</p>
+ <ul>
+ <li><strong>local step</strong>: improve \(x_i\) on its own data</li>
+ <li><strong>mixing step</strong>: nudge \(x_i\) toward neighbors' copies</li>
+ </ul>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ A <strong>spatial / network model</strong>: information diffuses only along edges. Global agreement must <em>emerge</em> from purely local averaging — like a gossip process converging to the population mean.</div>
+ </div>
+ </div>
+</section>
+
+<!-- D1. Centralized vs Decentralized diagram -->
+<section>
+ <h2>Two architectures, side by side</h2>
+ <div class="cols">
+ <div class="center">
+ <svg viewBox="0 0 300 250" style="width:100%;max-height:40vh">
+  <line x1="150" y1="76" x2="45" y2="200" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="76" x2="98" y2="215" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="76" x2="202" y2="215" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="76" x2="255" y2="200" stroke="#8a97a8" stroke-width="2"/>
+  <rect x="103" y="30" width="94" height="46" rx="10" fill="#fff4f0" stroke="#b3541e" stroke-width="2"/>
+  <text x="150" y="59" text-anchor="middle" font-size="17" fill="#12233f" font-weight="700">Server</text>
+  <circle cx="45" cy="200" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <circle cx="98" cy="215" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <circle cx="202" cy="215" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <circle cx="255" cy="200" r="21" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="45" y="205" text-anchor="middle" font-size="14" fill="#12233f">c₁</text>
+  <text x="98" y="220" text-anchor="middle" font-size="14" fill="#12233f">c₂</text>
+  <text x="202" y="220" text-anchor="middle" font-size="14" fill="#12233f">c₃</text>
+  <text x="255" y="205" text-anchor="middle" font-size="14" fill="#12233f">c₄</text>
+ </svg>
+ <p style="font-size:.66em;margin:.15em 0"><strong style="color:#b3541e">Centralized</strong> — every client talks only to one hub (star).</p>
+ </div>
+ <div class="center">
+ <svg viewBox="0 0 300 250" style="width:100%;max-height:40vh">
+  <line x1="150" y1="34" x2="232" y2="80" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="232" y1="80" x2="232" y2="170" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="232" y1="170" x2="150" y2="216" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="216" x2="68" y2="170" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="68" y1="170" x2="68" y2="80" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="68" y1="80" x2="150" y2="34" stroke="#8a97a8" stroke-width="2"/>
+  <line x1="150" y1="34" x2="150" y2="216" stroke="#c3ccd8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="68" y1="80" x2="232" y2="170" stroke="#c3ccd8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="150" cy="34" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="232" cy="80" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="232" cy="170" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="150" cy="216" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="68" cy="170" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+  <circle cx="68" cy="80" r="20" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2"/>
+ </svg>
+ <p style="font-size:.66em;margin:.15em 0"><strong style="color:#0e8a6e">Decentralized</strong> — clients talk to neighbors, no server.</p>
+ </div>
+ </div>
+ <div class="box keyidea"><span class="tag">The shift</span> Remove the hub: no single point of failure, no bottleneck, no central trust — global coordination must <strong>emerge</strong> from purely local neighbor-to-neighbor messaging.</div>
+</section>
+
+<!-- 12. The consensus problem -->
+<section>
+ <h2>The core math object: the consensus problem</h2>
+ <p>We want all local copies to be equal <em>and</em> jointly optimal. Formally:</p>
+ <p>\[ \min_{x_1,\dots,x_n}\ \sum_{i=1}^n f_i(x_i)\quad\text{s.t.}\quad x_i=x_j\ \ \forall (i,j)\in\mathcal E \]</p>
+ <p>"Minimize the total loss, <strong>subject to everyone agreeing</strong>." The constraint \(x_i=x_j\) is what glues the network into one model.</p>
+ <div class="box keyidea"><span class="tag">Key tension</span>
+ Two forces pull at once: <strong>descend</strong> each local loss (drives copies apart, since data differ) vs. <strong>agree</strong> with neighbors (pulls copies together). The whole algorithm design is about balancing these two.</div>
+</section>
+
+<!-- 13. Statistician anchor: consensus = pooling -->
+<section>
+ <h2>Anchor: consensus ≈ agreeing on one estimate across sites</h2>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ Picture \(n\) labs each estimating the same parameter from their own sample. Averaging their estimates is the <em>one-shot</em> pooled estimator. Decentralized optimization does this <strong>iteratively over a graph</strong>, where each lab can only see its neighbors — and must <em>re-fit</em> after each round of sharing, because the loss is non-convex.</div>
+ <p>The quantity we watch is the <strong>consensus error</strong>:</p>
+ <p>\[ \text{Cons.\ Err.} = \frac{1}{n}\sum_{i=1}^n \|x_i-\bar x\|^2,\qquad \bar x=\frac1n\sum_i x_i \]</p>
+ <div class="box intuition"><span class="tag">Read this as</span> the <strong>between-site variance</strong> of the model copies. Zero ⇒ perfect agreement (one model). It is literally a variance-of-estimates.</div>
+</section>
+
+<!-- D2. Consensus idea diagram -->
+<section>
+ <h2>Consensus: local estimates pulled into agreement</h2>
+ <svg viewBox="0 0 640 300" style="width:100%;max-height:44vh">
+  <defs><marker id="d2a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f6feb"/></marker></defs>
+  <!-- faint communication graph edges -->
+  <line x1="110" y1="70" x2="90" y2="215" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="110" y1="70" x2="300" y2="45" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="300" y1="45" x2="540" y2="80" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="540" y1="80" x2="560" y2="225" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="90" y1="215" x2="330" y2="255" stroke="#dbe3ee" stroke-width="2"/>
+  <line x1="330" y1="255" x2="560" y2="225" stroke="#dbe3ee" stroke-width="2"/>
+  <!-- target consensus -->
+  <circle cx="320" cy="150" r="46" fill="#eafaf4" stroke="#0e8a6e" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="320" y="147" text-anchor="middle" font-size="20" fill="#0e8a6e" font-weight="700">x̄</text>
+  <text x="320" y="168" text-anchor="middle" font-size="12" fill="#5b6678">agreement</text>
+  <!-- local estimate nodes with converging arrows -->
+  <g font-size="15" fill="#12233f">
+   <circle cx="110" cy="70" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="110" y="75" text-anchor="middle">x₁</text>
+   <circle cx="300" cy="45" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="300" y="50" text-anchor="middle">x₂</text>
+   <circle cx="540" cy="80" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="540" y="85" text-anchor="middle">x₃</text>
+   <circle cx="560" cy="225" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="560" y="230" text-anchor="middle">x₄</text>
+   <circle cx="330" cy="255" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="330" y="260" text-anchor="middle">x₅</text>
+   <circle cx="90" cy="215" r="20" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/><text x="90" y="220" text-anchor="middle">x₆</text>
+  </g>
+  <line x1="128" y1="80" x2="277" y2="132" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="315" y1="65" x2="320" y2="102" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="522" y1="90" x2="365" y2="133" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="543" y1="219" x2="366" y2="165" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="325" y1="235" x2="322" y2="198" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+  <line x1="108" y1="207" x2="275" y2="165" stroke="#1f6feb" stroke-width="2" marker-end="url(#d2a)"/>
+ </svg>
+ <p class="diagcap">Each site holds its own copy \(x_i\); arrows show all copies being pulled toward one shared value \(\bar x\) over the communication graph. Consensus error = spread of the \(x_i\) around \(\bar x\).</p>
+ <div class="box intuition"><span class="tag">Read it as</span> agreement is not imposed by a hub — it <strong>diffuses</strong> along edges until the between-site variance collapses to zero.</div>
+</section>
+
+<!-- 14. Mixing matrix / graph -->
+<section>
+ <h2>How neighbors "mix": the mixing matrix &amp; spectral gap</h2>
+ <div class="cols">
+ <div>
+ <p>One mixing step replaces each copy by a weighted average of itself and its neighbors: \( x \leftarrow W x \), where \(W\) is a <strong>doubly-stochastic</strong> matrix (rows and columns sum to 1) respecting the graph edges.</p>
+ <p>How fast agreement spreads is set by the <strong>spectral gap</strong> \(1-\rho_w\), where \( \rho_w \) is the second-largest eigenvalue magnitude of \(W\).</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ \(W\) is the transition matrix of a <strong>Markov chain on the graph</strong>; \(\bar x\) is its stationary distribution. \( \rho_w \) close to 1 = poorly connected = slow mixing (a long ring); \( \rho_w \) small = well connected = fast mixing.</div>
+ <div class="pill">Ring: \( \rho_w=0.951 \)</div><div class="pill">Erdős–Rényi: \( \rho_w=0.683 \)</div>
+ </div>
+ </div>
+</section>
+
+<!-- D5. Mixing matrix / spectral gap diagram -->
+<section>
+ <h2>Sparse ring vs. dense graph → speed of agreement</h2>
+ <div class="cols">
+ <div class="center">
+ <svg viewBox="0 0 280 250" style="width:100%;max-height:38vh">
+  <!-- ring: only neighbor edges -->
+  <line x1="140" y1="40" x2="217" y2="85" stroke="#b3541e" stroke-width="2"/>
+  <line x1="217" y1="85" x2="217" y2="175" stroke="#b3541e" stroke-width="2"/>
+  <line x1="217" y1="175" x2="140" y2="220" stroke="#b3541e" stroke-width="2"/>
+  <line x1="140" y1="220" x2="63" y2="175" stroke="#b3541e" stroke-width="2"/>
+  <line x1="63" y1="175" x2="63" y2="85" stroke="#b3541e" stroke-width="2"/>
+  <line x1="63" y1="85" x2="140" y2="40" stroke="#b3541e" stroke-width="2"/>
+  <g fill="#fff4f0" stroke="#b3541e" stroke-width="2">
+   <circle cx="140" cy="40" r="15"/><circle cx="217" cy="85" r="15"/><circle cx="217" cy="175" r="15"/>
+   <circle cx="140" cy="220" r="15"/><circle cx="63" cy="175" r="15"/><circle cx="63" cy="85" r="15"/></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#b3541e">Ring (sparse)</strong> — \(\rho_w\approx0.95\), <strong>slow</strong> mixing</p>
+ </div>
+ <div class="center">
+ <svg viewBox="0 0 280 250" style="width:100%;max-height:38vh">
+  <!-- dense: ring + all chords -->
+  <g stroke="#0e8a6e" stroke-width="1.8">
+   <line x1="140" y1="40" x2="217" y2="85"/><line x1="217" y1="85" x2="217" y2="175"/>
+   <line x1="217" y1="175" x2="140" y2="220"/><line x1="140" y1="220" x2="63" y2="175"/>
+   <line x1="63" y1="175" x2="63" y2="85"/><line x1="63" y1="85" x2="140" y2="40"/>
+   <line x1="140" y1="40" x2="217" y2="175"/><line x1="140" y1="40" x2="140" y2="220"/><line x1="140" y1="40" x2="63" y2="175"/>
+   <line x1="217" y1="85" x2="140" y2="220"/><line x1="217" y1="85" x2="63" y2="175"/><line x1="217" y1="85" x2="63" y2="85"/>
+   <line x1="217" y1="175" x2="63" y2="175"/><line x1="217" y1="175" x2="63" y2="85"/><line x1="140" y1="220" x2="63" y2="85"/></g>
+  <g fill="#eafaf4" stroke="#0e8a6e" stroke-width="2">
+   <circle cx="140" cy="40" r="15"/><circle cx="217" cy="85" r="15"/><circle cx="217" cy="175" r="15"/>
+   <circle cx="140" cy="220" r="15"/><circle cx="63" cy="175" r="15"/><circle cx="63" cy="85" r="15"/></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#0e8a6e">Dense</strong> — \(\rho_w\approx0.68\), <strong>fast</strong> mixing</p>
+ </div>
+ </div>
+ <div class="box statview"><span class="tag">Why it matters</span> More edges shrink the second eigenvalue \(\rho_w\), widening the spectral gap \(1-\rho_w\) — so information averages faster and consensus error falls sooner.</div>
+</section>
+
+<!-- 15. Topology figure -->
+<section>
+ <h2>The four network shapes we test</h2>
+ <figure>
+ <img src="figures/topology_examples.png" alt="Four communication topologies">
+ <figcaption>Ten sites wired four ways. <strong>Ring</strong> (each talks to 2 neighbors, poorly connected) → <strong>Grid</strong> → <strong>Random Geometric</strong> → <strong>Erdős–Rényi</strong> (well connected). The little bar-charts are each site's private, skewed label distribution — a picture of <strong>non-IID</strong> data. More connected graphs mix faster and agree more easily.</figcaption>
+ </figure>
+</section>
+
+<!-- 16a. The open problem (gaps 1-2) -->
+<section>
+ <h2>What was still broken — the gaps this paper attacks</h2>
+ <div class="box warnbox"><span class="tag">Gap 1 · non-convex</span> Classic decentralized methods (EXTRA, exact diffusion) are proven for <strong>convex</strong> losses. Deep networks are non-convex; their guarantees don't transfer.</div>
+ <div class="box warnbox"><span class="tag">Gap 2 · diminishing step sizes</span> The popular D-PSGD needs a step size that <em>shrinks to zero</em> over time to stay stable — which slows learning to a crawl and is fiddly to tune.</div>
+</section>
+
+<!-- 16b. The open problem (gap 3 + ask) -->
+<section>
+ <h2>… and the missing guarantee</h2>
+ <div class="box warnbox"><span class="tag">Gap 3 · one loss at a time</span> Prior studies each pick a single loss. Nobody <strong>verified</strong> that a provably-convergent method works uniformly across the many losses used in practice.</div>
+ <div class="box keyidea"><span class="tag">The ask</span> A single decentralized optimizer that is <strong>non-convex-safe</strong>, uses <strong>fixed step sizes</strong>, and works for <strong>all</strong> the common losses — with proof.</div>
+</section>
+
+<!-- 17. Problem made concrete -->
+<section>
+ <h2>Made concrete: 10 hospitals, no server</h2>
+ <div class="cols">
+ <div>
+ <p>10 hospitals on a ring network. Each has patients skewed toward different conditions (non-IID). No hospital ships records; no central server exists.</p>
+ <p>They want one shared diagnostic network. Each round: compute a local gradient on its own patients, then average models with its two ring-neighbors.</p>
+ <p><strong>Will they converge to one good model — or drift, oscillate, and diverge?</strong> With the wrong optimizer, they oscillate. That is the failure this paper prevents.</p>
+ </div>
+ <div>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ A distributed MLE under a hard equality constraint across sites, with heterogeneous samples and only local communication — solved by a primal–dual iteration you'll recognize as a Lagrangian method.</div>
+ </div>
+ </div>
+</section>
+
+<!-- ===================== PART 2: KEY IDEA ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">Part 2</div><h2>The key idea</h2></div>
+</section>
+
+<!-- 18. Key idea -->
+<section>
+ <h2>One idea: two step sizes ("two timescales")</h2>
+ <div class="box keyidea"><span class="tag">Key idea</span>
+ Run <strong>two coupled updates at two different speeds</strong>: a <strong>slow</strong> step that improves each model on local data, and a <strong>fast</strong> step (a running "correction memory") that drives the copies into agreement. Because agreement is chased <em>faster</em> than the model changes, the two forces stop fighting — and you can keep the step sizes <strong>fixed</strong> forever, even on non-convex losses.</div>
+ <div class="cols">
+ <div class="box intuition"><span class="tag">Intuition</span> Like power steering: a fast inner loop keeps the wheels aligned (consensus) while a slow outer loop actually drives (optimization). The driver never has to slow down to stay on course.</div>
+ <div class="box statview"><span class="tag">Statistician's view</span> Classic <strong>two-timescale stochastic approximation</strong> (à la Borkar): a fast variable tracks a moving target set by a slowly-varying variable. Here the fast one is a dual/consensus variable.</div>
+ </div>
+</section>
+
+<!-- ===================== PART 3: METHOD & THEORY ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">Part 3</div><h2>Method &amp; theory</h2></div>
+</section>
+
+<!-- 19. Overview figure -->
+<section>
+ <h2>The whole framework in one picture</h2>
+ <figure>
+ <img src="figures/overview.png" alt="TT-EXTRA overview" style="max-height:44vh">
+ <figcaption><strong>Left:</strong> sites on a graph, private non-IID data, no server. <strong>Center:</strong> the TT-EXTRA optimizer = local descent + consensus correction + a dual (agreement) tracker, all under a constant step size. <strong>Right:</strong> the optimizer <em>never changes</em> across tasks — only the local gradient plugs in differently for regression / classification / contrastive losses. That reusability is the "unified treatment."</figcaption>
+ </figure>
+</section>
+
+<!-- 20. From EXTRA to the update -->
+<section>
+ <h2>The algorithm: a primal–dual update</h2>
+ <p>Stack all copies into \( x=[x_1^\top,\dots,x_n^\top]^\top \). Let \(W,\widetilde W\) be mixing matrices and \(A\) encode the "disagreement" operator, \( A^\top A=(\widetilde W-W)\otimes I_p \). TT-EXTRA iterates:</p>
+ <p>\[ x^{r+1}=x^{r}-\tfrac{1}{\beta}\Big(\underbrace{\nabla f(x^{r})}_{\text{go downhill}}+\underbrace{A^\top\lambda^{r}}_{\text{dual pull to agree}}+\underbrace{\rho\,(I-\widetilde W\otimes I_p)x^{r}}_{\text{consensus correction}}\Big) \]</p>
+ <p>\[ \lambda^{r+1}=\lambda^{r}+\rho\,A\,x^{r+1}\qquad(\text{dual accumulates the leftover disagreement}) \]</p>
+ <div class="box intuition"><span class="tag">In words</span> The model step (top) blends three pulls: fit my data, obey the running agreement memory \( \lambda \), and average with neighbors. The memory \( \lambda \) (bottom) keeps a <strong>running tab of how much sites still disagree</strong> and feeds it back — this is what removes the steady-state bias.</div>
+</section>
+
+<!-- D3. Two-timescale update flow diagram -->
+<section>
+ <h2>One round of TT-EXTRA: two timescales</h2>
+ <svg viewBox="0 0 700 330" style="width:100%;max-height:44vh">
+  <defs><marker id="d3a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f6feb"/></marker>
+  <marker id="d3b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b3541e"/></marker></defs>
+  <!-- slow lane label -->
+  <text x="30" y="30" font-size="15" fill="#1f6feb" font-weight="700">SLOW timescale · primal step, 1/β with β = O(√T)</text>
+  <!-- boxes -->
+  <rect x="20" y="62" width="92" height="58" rx="10" fill="#f4f7fb" stroke="#5b6678" stroke-width="1.5"/>
+  <text x="66" y="88" text-anchor="middle" font-size="16" fill="#12233f">local</text>
+  <text x="66" y="108" text-anchor="middle" font-size="16" fill="#12233f">models xʳ</text>
+  <rect x="152" y="50" width="232" height="82" rx="10" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="268" y="74" text-anchor="middle" font-size="14" fill="#12233f">combine three pulls:</text>
+  <text x="268" y="96" text-anchor="middle" font-size="14" fill="#12233f">∇f (gradient) + ρ(I−W̃)x (mix)</text>
+  <text x="268" y="116" text-anchor="middle" font-size="14" fill="#12233f">+ Aᵀλ (dual)</text>
+  <rect x="424" y="62" width="130" height="58" rx="10" fill="#f4f7fb" stroke="#1f6feb" stroke-width="1.5"/>
+  <text x="489" y="86" text-anchor="middle" font-size="15" fill="#12233f">primal step</text>
+  <text x="489" y="107" text-anchor="middle" font-size="15" fill="#12233f">− (1/β)(·)</text>
+  <rect x="594" y="62" width="90" height="58" rx="10" fill="#eef5ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="639" y="96" text-anchor="middle" font-size="16" fill="#12233f" font-weight="700">xʳ⁺¹</text>
+  <!-- slow arrows -->
+  <line x1="112" y1="91" x2="148" y2="91" stroke="#1f6feb" stroke-width="2" marker-end="url(#d3a)"/>
+  <line x1="384" y1="91" x2="420" y2="91" stroke="#1f6feb" stroke-width="2" marker-end="url(#d3a)"/>
+  <line x1="554" y1="91" x2="590" y2="91" stroke="#1f6feb" stroke-width="2" marker-end="url(#d3a)"/>
+  <!-- fast lane -->
+  <text x="30" y="300" font-size="15" fill="#b3541e" font-weight="700">FAST timescale · dual step, ρ = O(1) — chases agreement faster than the model moves</text>
+  <rect x="360" y="220" width="270" height="58" rx="10" fill="#fff4f0" stroke="#b3541e" stroke-width="2"/>
+  <text x="495" y="244" text-anchor="middle" font-size="15" fill="#12233f">dual update (agreement memory)</text>
+  <text x="495" y="266" text-anchor="middle" font-size="15" fill="#12233f">λʳ⁺¹ = λʳ + ρ A xʳ⁺¹</text>
+  <!-- x^{r+1} down into dual -->
+  <line x1="639" y1="120" x2="639" y2="249" stroke="#b3541e" stroke-width="2"/>
+  <line x1="639" y1="249" x2="632" y2="249" stroke="#b3541e" stroke-width="2" marker-end="url(#d3b)"/>
+  <!-- dual feedback up into combine -->
+  <line x1="360" y1="249" x2="268" y2="249" stroke="#b3541e" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="268" y1="249" x2="268" y2="134" stroke="#b3541e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#d3b)"/>
+  <text x="300" y="242" font-size="12" fill="#b3541e">Aᵀλ feedback</text>
+ </svg>
+ <p class="diagcap">A slow primal step improves each local model; a fast dual step accumulates leftover disagreement and feeds it back. Two step sizes let both run at fixed rates without fighting.</p>
+</section>
+
+<!-- 21. two step sizes explained -->
+<section>
+ <h2>The two step sizes \(\beta\) and \(\rho\)</h2>
+ <ul>
+ <li>\( \boldsymbol{\beta} \) — the <strong>primal</strong> step (the "\(1/\beta\)" learning rate). Large \(\beta\) = small, careful model steps. Set to \( \beta=\mathcal O(\sqrt T) \).</li>
+ <li>\( \boldsymbol{\rho} \) — the <strong>dual</strong> step, how aggressively the agreement memory is updated. Set to \( \rho=\mathcal O(1) \) — <em>faster</em> than the model moves.</li>
+ </ul>
+ <div class="box statview"><span class="tag">Statistician's view</span>
+ This is an <strong>augmented-Lagrangian / method-of-multipliers</strong> scheme for the equality constraint \(x_i=x_j\). \( \lambda \) are the Lagrange multipliers on "sites must agree"; \(\rho\) is the penalty/ascent rate. EXTRA is the one-step-size special case; splitting into two is what unlocks the non-convex guarantee.</div>
+ <div class="footnote">In practice (Appendix): \( \beta \Rightarrow \) primal step \(0.01\), \( \rho=0.1 \), fixed for the whole run.</div>
+</section>
+
+<!-- 22. Task-agnostic + six losses -->
+<section>
+ <h2>Same optimizer, six different losses</h2>
+ <p>The update above <strong>never changes</strong>. Only the local gradient \( \nabla f(x^r) \) differs by task. The paper instantiates <strong>six</strong> standard losses and shows each has a <em>Lipschitz-continuous gradient</em> (a smoothness condition):</p>
+ <table>
+ <tr><th>Loss</th><th>Used for</th><th>Gradient w.r.t. score</th><th>Smoothness \(L_\ell\)</th></tr>
+ <tr><td>MSE \( \tfrac12\|s-y\|^2 \)</td><td>regression</td><td>\( s-y \)</td><td>1</td></tr>
+ <tr><td>Logistic</td><td>binary class.</td><td>\( -y/(1+e^{ys}) \)</td><td>1/4</td></tr>
+ <tr><td>Cross-entropy</td><td>multi-class</td><td>\( \mathrm{softmax}(z)-y \)</td><td>1</td></tr>
+ <tr><td>Huber</td><td>robust regression</td><td>clipped residual</td><td>1</td></tr>
+ <tr><td>Squared hinge</td><td>margin class.</td><td>\( -2y(1-ys)_+ \)</td><td>2</td></tr>
+ <tr><td>InfoNCE</td><td>contrastive</td><td>softmax over similarities</td><td>\( 2/\tau^2 \)</td></tr>
+ </table>
+ <div class="box statview"><span class="tag">What "Lipschitz gradient" means</span> The gradient can't change arbitrarily fast — the loss has <strong>bounded curvature</strong>. It's the smoothness that lets a fixed step size be safe (an over-curved loss would need ever-smaller steps).</div>
+</section>
+
+<!-- 23. smoothness composition -->
+<section>
+ <h2>The non-trivial part: smoothness of the <em>composed</em> objective</h2>
+ <p>A bounded-curvature loss is not enough — we optimize over network weights \(\theta\), not the raw score \(s\). The real objective is the <strong>composition</strong> \( f_i(\theta)=\mathbb E[\ell(s_\theta(\xi))] \).</p>
+ <div class="box keyidea"><span class="tag">Composed-smoothness lemma</span>
+ If \( \ell \) has an \(L_\ell\)-Lipschitz gradient <em>and</em> the network is well-behaved for bounded weights (\( \|J_\theta\|\le B_J,\ \|\nabla_\theta J_\theta\|\le B_H,\ \|\theta\|\le R \)), then \( f_i \) is \(L\)-smooth with
+ \[ L = L_\ell\,B_J^2 + B_s\,B_H. \]</div>
+ <div class="box statview"><span class="tag">Statistician's view</span> A chain-rule / delta-method bound: curvature of the loss times sensitivity of the network. This is the paper's own technical contribution on top of the borrowed optimizer — it certifies that TT-EXTRA's assumption actually holds for real networks and real losses.</div>
+</section>
+
+<!-- 24. Convergence theorem plain -->
+<section>
+ <h2>The guarantee, stated plainly</h2>
+ <p>Under three standard assumptions — <strong>(1)</strong> \(L\)-smooth losses (just proved), <strong>(2)</strong> bounded gradient noise \( \sigma^2 \), <strong>(3)</strong> connected graph (spectral gap \(\rho_w<1\)) — with fixed step sizes \( \beta=\mathcal O(\sqrt T),\ \rho=\mathcal O(1) \):</p>
+ <p>\[ \frac1T\sum_{r=0}^{T-1}\mathbb E\big\|\nabla F(\bar x^r)\big\|^2 \;\le\; \mathcal O\!\Big(\tfrac{F(\bar x^0)-F^*}{\sqrt T}+\tfrac{L\sigma^2}{\sqrt T}+\tfrac{\sigma^2}{(1-\rho_w)^2\,T}\Big) \]</p>
+ <div class="box result"><span class="tag">Read this as</span>
+ The average <strong>gradient size shrinks like \( \mathcal O(1/\sqrt T) \)</strong> → we provably approach a stationary point of the true pooled objective. Separately, the <strong>consensus error shrinks like \( \mathcal O(1/T) \)</strong> (faster) → the sites agree. Worse connectivity (\(\rho_w\to1\)) only inflates a lower-order term.</div>
+ <div class="footnote">\(\bar x^r\) = average model across sites; \(F^*\) = best achievable loss. Proposition 1, adapting Peng et al. 2024 to the stochastic non-convex FL regime.</div>
+</section>
+
+<!-- 25. Convergence comparison table -->
+<section>
+ <h2>Why this combination is special</h2>
+ <table>
+ <tr><th>Method</th><th>Rate</th><th>Step size</th><th>Consensus error</th><th>Non-convex?</th></tr>
+ <tr><td>D-PSGD</td><td>\( \mathcal O(1/\sqrt T) \)</td><td><em>Diminishing</em></td><td>\( \mathcal O(1/\sqrt T) \)</td><td>yes</td></tr>
+ <tr><td>EXTRA</td><td>Exact</td><td>Constant</td><td>\( \mathcal O(1/T) \)</td><td><em>convex only</em></td></tr>
+ <tr><td>GT / DIGing</td><td>\( \mathcal O(1/\sqrt T) \)</td><td><em>Diminishing</em></td><td>\( \mathcal O(1/T) \)</td><td>yes</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><strong>\( \mathcal O(1/\sqrt T) \)</strong></td><td><span class="win">Non-diminishing</span></td><td><span class="win">\( \mathcal O(1/T) \)</span></td><td><span class="win">yes</span></td></tr>
+ </table>
+ <div class="box deep"><span class="tag">The unique cell</span> TT-EXTRA is the <strong>only</strong> row that has <em>all three at once</em>: fixed step sizes, non-convex guarantee, and the faster \( \mathcal O(1/T) \) consensus error. That trio is the theoretical headline.</div>
+ <div class="footnote">Appendix Table (convergence properties under smooth non-convex objectives).</div>
+</section>
+
+<!-- D4. Convergence schematic -->
+<section>
+ <h2>What the two-timescale design buys you</h2>
+ <svg viewBox="0 0 640 330" style="width:100%;max-height:44vh">
+  <!-- axes -->
+  <line x1="70" y1="40" x2="70" y2="272" stroke="#5b6678" stroke-width="2"/>
+  <line x1="70" y1="272" x2="600" y2="272" stroke="#5b6678" stroke-width="2"/>
+  <text x="30" y="150" font-size="15" fill="#12233f" transform="rotate(-90 30 150)" text-anchor="middle">loss</text>
+  <text x="335" y="300" font-size="15" fill="#12233f" text-anchor="middle">communication rounds →</text>
+  <!-- D-PSGD wobbly, diminishing step, higher plateau -->
+  <polyline fill="none" stroke="#b3541e" stroke-width="2.5" points="70,72 100,120 128,98 160,150 192,124 226,168 260,142 300,182 338,158 378,196 418,174 458,200 500,184 545,200 585,194"/>
+  <!-- TT-EXTRA smooth to low plateau -->
+  <polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="70,72 120,122 175,162 240,194 320,216 410,229 500,236 585,239"/>
+  <!-- legend -->
+  <line x1="360" y1="60" x2="392" y2="60" stroke="#1f6feb" stroke-width="3"/>
+  <text x="400" y="65" font-size="14" fill="#12233f">TT-EXTRA — fixed step, smooth</text>
+  <line x1="360" y1="84" x2="392" y2="84" stroke="#b3541e" stroke-width="3"/>
+  <text x="400" y="89" font-size="14" fill="#12233f">D-PSGD — diminishing step, wobbly</text>
+ </svg>
+ <p class="diagcap">Schematic (not measured data). With a fixed step size TT-EXTRA descends smoothly to a lower plateau; D-PSGD's diminishing step size makes it wobble and settle higher.</p>
+</section>
+
+<!-- ===================== PART 4: EXPERIMENTS ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">Part 4</div><h2>Experiments</h2><p style="font-size:.7em;opacity:.85">Does the theory show up in practice?</p></div>
+</section>
+
+<!-- E0. what the experiments must answer -->
+<section>
+ <h2>What the experiments must answer</h2>
+ <p>The whole evaluation is organised around <strong>four concrete questions</strong>:</p>
+ <ul>
+ <li><strong>(i) Loss-agnostic?</strong> Is TT-EXTRA a stable backbone across many different losses?</li>
+ <li><strong>(ii) Competitive?</strong> Does it beat the standard decentralized baselines at a matched budget?</li>
+ <li><strong>(iii) Robust?</strong> How sensitive is it to data skew (\( \alpha \)) and to network shape (topology)?</li>
+ <li><strong>(iv) Scalable?</strong> Do the gains survive bigger datasets, deeper models, and more sites?</li>
+ </ul>
+ <div class="box intuition"><span class="tag">The map</span> Result 1 answers <strong>(i)</strong>, Result 2 answers <strong>(ii)</strong>, Result 3 answers <strong>(iii)</strong>, Result 4 + appendix answer <strong>(iv)</strong>. Every table ahead is one of these four questions made numeric.</div>
+</section>
+
+<!-- 26. Setup -->
+<section>
+ <h2>Experimental setup</h2>
+ <div class="cols">
+ <div>
+ <ul>
+ <li><strong>Datasets/models:</strong> MNIST (small MLP), CIFAR-10 (CNN), CIFAR-100 (ResNet-18) — trained <em>from scratch, decentralized, no server</em>.</li>
+ <li><strong>Sites:</strong> \(n=10\), batch size 64; 1000 / 2000 / 3000 rounds.</li>
+ <li><strong>Non-IID</strong> data via a Dirichlet split (parameter \( \alpha \); smaller \( \alpha \) = more skewed).</li>
+ <li><strong>5 random seeds</strong>, report mean ± std.</li>
+ </ul>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">Three metrics</span>
+ <strong>Loss</strong> (lower = better fit), <strong>Accuracy</strong> (higher = better), <strong>Consensus error</strong> (lower = sites agree more). The last one is the decentralized-specific metric — the between-site variance.</div>
+ <div class="box statview"><span class="tag">Baselines</span> D-PSGD, AD-PSGD, EXTRA, GT/DIGing — the standard decentralized optimizers. All share the exact same network, graph, and budget for a fair test.</div>
+ </div>
+ </div>
+</section>
+
+<!-- E1. datasets & models detail -->
+<section>
+ <h2>The three datasets and their models</h2>
+ <table>
+ <tr><th>Dataset</th><th>What it is</th><th>Model — trained from scratch</th><th>Rounds</th></tr>
+ <tr><td>MNIST</td><td>28×28 grey digits, 10 classes</td><td>MLP — 2 hidden layers (256, 128), ReLU</td><td>1000</td></tr>
+ <tr><td>CIFAR-10</td><td>32×32 colour, 10 classes</td><td>CNN — 3 conv blocks + 2 FC</td><td>2000</td></tr>
+ <tr><td>CIFAR-100</td><td>32×32 colour, 100 classes</td><td>ResNet-18 (18-layer residual net)</td><td>3000</td></tr>
+ </table>
+ <div class="box intuition"><span class="tag">Why this ladder</span> Deliberately increasing difficulty: a shallow net on easy digits → a small CNN → a deep 18-layer residual network on 100 classes. If the optimizer only worked on toy problems, <strong>ResNet-18 on CIFAR-100 would expose it</strong>.</div>
+ <div class="footnote">MNIST / CIFAR-10 / CIFAR-100 are the standard public image benchmarks; every model is trained <em>from scratch, decentralized, with no central server</em>. Round budgets and architectures are taken from the paper's setup and hyperparameter table.</div>
+</section>
+
+<!-- E2. dirichlet non-iid -->
+<section>
+ <h2>How the data is dealt out: the Dirichlet split</h2>
+ <p>To make the sites <strong>non-IID</strong> (each holding a different mix of classes), the data is partitioned with a <strong>Dirichlet distribution</strong> governed by a single knob \( \alpha \):</p>
+ <ul>
+ <li>For each class, draw a vector of proportions over the \(n\) sites from \( \mathrm{Dir}(\alpha) \) — that decides what share of that class each site receives.</li>
+ <li><strong>Small \( \alpha \)</strong> (e.g. 0.1) → lopsided draws → each site is dominated by a <em>few</em> classes (severe skew).</li>
+ <li><strong>Large \( \alpha \)</strong> (→ 1.0 and up) → near-uniform draws → every site mirrors the whole population (effectively IID).</li>
+ </ul>
+ <div class="box statview"><span class="tag">Statistician's view</span> The Dirichlet is the <strong>conjugate prior of the multinomial</strong>, and \( \alpha \) is its <strong>concentration parameter</strong>. It is the standard, tunable dial for "how heterogeneous are the clients" — exactly the between-site distributional spread you would want to control in a multi-site study.</div>
+</section>
+
+<!-- E3. data partition diagram -->
+<section>
+ <h2>Picture of the split: skewed sites vs. balanced sites</h2>
+ <div class="cols">
+ <div class="center">
+ <svg viewBox="0 0 320 210" style="width:100%;max-height:38vh">
+  <line x1="8" y1="175" x2="312" y2="175" stroke="#8a97a8" stroke-width="1.5"/>
+  <g>
+   <rect x="12" y="55" width="9" height="120" fill="#1f6feb"/><rect x="23" y="165" width="9" height="10" fill="#0e8a6e"/><rect x="34" y="167" width="9" height="8" fill="#b3541e"/><rect x="45" y="163" width="9" height="12" fill="#6b46c1"/><rect x="56" y="167" width="9" height="8" fill="#b3245b"/>
+   <rect x="90" y="165" width="9" height="10" fill="#1f6feb"/><rect x="101" y="55" width="9" height="120" fill="#0e8a6e"/><rect x="112" y="167" width="9" height="8" fill="#b3541e"/><rect x="123" y="165" width="9" height="10" fill="#6b46c1"/><rect x="134" y="167" width="9" height="8" fill="#b3245b"/>
+   <rect x="168" y="167" width="9" height="8" fill="#1f6feb"/><rect x="179" y="165" width="9" height="10" fill="#0e8a6e"/><rect x="190" y="55" width="9" height="120" fill="#b3541e"/><rect x="201" y="167" width="9" height="8" fill="#6b46c1"/><rect x="212" y="165" width="9" height="10" fill="#b3245b"/>
+   <rect x="246" y="165" width="9" height="10" fill="#1f6feb"/><rect x="257" y="167" width="9" height="8" fill="#0e8a6e"/><rect x="268" y="165" width="9" height="10" fill="#b3541e"/><rect x="279" y="55" width="9" height="120" fill="#6b46c1"/><rect x="290" y="167" width="9" height="8" fill="#b3245b"/>
+  </g>
+  <g font-size="12" fill="#5b6678" text-anchor="middle"><text x="38" y="192">site 1</text><text x="116" y="192">site 2</text><text x="194" y="192">site 3</text><text x="272" y="192">site 4</text></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#b3541e">\( \alpha=0.1 \)</strong> — each site hoards a few classes</p>
+ </div>
+ <div class="center">
+ <svg viewBox="0 0 320 210" style="width:100%;max-height:38vh">
+  <line x1="8" y1="175" x2="312" y2="175" stroke="#8a97a8" stroke-width="1.5"/>
+  <g>
+   <rect x="12" y="123" width="9" height="52" fill="#1f6feb"/><rect x="23" y="115" width="9" height="60" fill="#0e8a6e"/><rect x="34" y="125" width="9" height="50" fill="#b3541e"/><rect x="45" y="119" width="9" height="56" fill="#6b46c1"/><rect x="56" y="121" width="9" height="54" fill="#b3245b"/>
+   <rect x="90" y="121" width="9" height="54" fill="#1f6feb"/><rect x="101" y="123" width="9" height="52" fill="#0e8a6e"/><rect x="112" y="117" width="9" height="58" fill="#b3541e"/><rect x="123" y="125" width="9" height="50" fill="#6b46c1"/><rect x="134" y="119" width="9" height="56" fill="#b3245b"/>
+   <rect x="168" y="119" width="9" height="56" fill="#1f6feb"/><rect x="179" y="125" width="9" height="50" fill="#0e8a6e"/><rect x="190" y="121" width="9" height="54" fill="#b3541e"/><rect x="201" y="123" width="9" height="52" fill="#6b46c1"/><rect x="212" y="117" width="9" height="58" fill="#b3245b"/>
+   <rect x="246" y="125" width="9" height="50" fill="#1f6feb"/><rect x="257" y="119" width="9" height="56" fill="#0e8a6e"/><rect x="268" y="123" width="9" height="52" fill="#b3541e"/><rect x="279" y="117" width="9" height="58" fill="#6b46c1"/><rect x="290" y="121" width="9" height="54" fill="#b3245b"/>
+  </g>
+  <g font-size="12" fill="#5b6678" text-anchor="middle"><text x="38" y="192">site 1</text><text x="116" y="192">site 2</text><text x="194" y="192">site 3</text><text x="272" y="192">site 4</text></g>
+ </svg>
+ <p style="font-size:.64em;margin:.15em 0"><strong style="color:#0e8a6e">\( \alpha=1.0 \)</strong> — every site mirrors the whole</p>
+ </div>
+ </div>
+ <div class="box intuition"><span class="tag">Read it as</span> each bar = one class's share at a site. Small \( \alpha \) gives one tall bar per site (a specialist that has barely seen other classes) — the hard regime where naive decentralized methods drift apart.</div>
+</section>
+
+<!-- E4. hyperparameters -->
+<section>
+ <h2>The exact recipe (hyperparameters)</h2>
+ <table>
+ <tr><th>Setting</th><th>Value</th></tr>
+ <tr><td>Sites \(n\) / batch size per site</td><td>10 / 64</td></tr>
+ <tr><td>Rounds (MNIST / CIFAR-10 / CIFAR-100)</td><td>1000 / 2000 / 3000</td></tr>
+ <tr><td>TT-EXTRA primal step \( \beta \) / dual step \( \rho \)</td><td>0.01 / 0.1 — both fixed</td></tr>
+ <tr><td>D-PSGD learning rate / schedule</td><td>0.1, decaying \( 1/\sqrt r \)</td></tr>
+ <tr><td>EXTRA step size</td><td>0.01 (fixed)</td></tr>
+ <tr><td>Weight decay / default \( \alpha \) / default topology</td><td>\(10^{-4}\) / 0.3 / ring</td></tr>
+ </table>
+ <div class="box statview"><span class="tag">Reproducibility</span> Everything a reader needs to re-run is pinned down. Note the crucial contrast in the step-size rows: TT-EXTRA and EXTRA hold their step sizes <strong>fixed</strong>, while D-PSGD must <em>shrink</em> its learning rate as \( 1/\sqrt r \) — the next slide explains why that difference matters.</div>
+</section>
+
+<!-- E5. fixed vs diminishing step -->
+<section>
+ <h2>Fixed vs. diminishing step size — the core protocol split</h2>
+ <div class="cols">
+ <div class="center" style="flex:1.1">
+ <svg viewBox="0 0 320 210" style="width:100%;max-height:36vh">
+  <line x1="46" y1="30" x2="46" y2="178" stroke="#5b6678" stroke-width="2"/>
+  <line x1="46" y1="178" x2="300" y2="178" stroke="#5b6678" stroke-width="2"/>
+  <text x="22" y="105" font-size="12" fill="#12233f" transform="rotate(-90 22 105)" text-anchor="middle">step size</text>
+  <text x="170" y="200" font-size="12" fill="#12233f" text-anchor="middle">rounds →</text>
+  <line x1="46" y1="70" x2="300" y2="70" stroke="#1f6feb" stroke-width="3"/>
+  <path d="M46,52 C90,120 150,150 300,168" fill="none" stroke="#b3541e" stroke-width="3"/>
+  <line x1="150" y1="42" x2="182" y2="42" stroke="#1f6feb" stroke-width="3"/><text x="188" y="46" font-size="11" fill="#12233f">fixed (TT-EXTRA, EXTRA)</text>
+  <line x1="150" y1="60" x2="182" y2="60" stroke="#b3541e" stroke-width="3"/><text x="188" y="64" font-size="11" fill="#12233f">1/√r (D-PSGD, GT)</text>
+ </svg>
+ </div>
+ <div>
+ <div class="box intuition"><span class="tag">Why it matters</span> A diminishing step <em>guarantees</em> late learning slows to a crawl — that is how single-timescale methods buy stability. TT-EXTRA instead keeps an <strong>aggressive fixed step</strong> and lets the fast dual loop absorb the disagreement.</div>
+ <div class="box statview"><span class="tag">Statistician's view</span> \( 1/\sqrt r \) is the classic <strong>Robbins–Monro</strong> schedule for stochastic approximation. TT-EXTRA breaks that requirement — fixed within a run, only tuned to the total budget \(T\).</div>
+ </div>
+ </div>
+</section>
+
+<!-- E6. matched budget -->
+<section>
+ <h2>Making the race fair: one message per round, for everyone</h2>
+ <ul>
+ <li><strong>Same everything:</strong> identical network, batch size, communication graph, and <strong>5 random seeds</strong> for every method.</li>
+ <li><strong>One round = one exchange:</strong> each method sends exactly <strong>one</strong> full model vector to its neighbours and does <strong>one</strong> local SGD update per round.</li>
+ <li><strong>So rounds = money:</strong> because the message size is identical for all methods, "fewer rounds to target" translates <em>directly</em> into fewer bytes on the wire.</li>
+ <li><strong>Step sizes tuned per method</strong> on a held-out run — each baseline gets its own best setting, so the comparison is not rigged in TT-EXTRA's favour.</li>
+ </ul>
+ <div class="box statview"><span class="tag">Statistician's view</span> This is a <strong>controlled experiment</strong>: one factor (the optimizer) varies while every nuisance factor (data, graph, budget, seeds) is held fixed — so any difference in outcome is attributable to the algorithm, not the setup.</div>
+</section>
+
+<!-- E7. measuring consensus error -->
+<section>
+ <h2>How we actually measure "consensus error"</h2>
+ <p>Consensus error is the <strong>between-site variance</strong> of the model copies, recomputed every round:</p>
+ <p>\[ \text{Cons.\ Err.}=\frac1n\sum_{i=1}^n\|x_i-\bar x\|^2,\qquad \bar x=\frac1n\sum_{i=1}^n x_i \]</p>
+ <p>Toy example, three scalar copies \( x_1{=}2.0,\ x_2{=}2.2,\ x_3{=}1.8 \): mean \( \bar x{=}2.0 \), so the error \( = \tfrac13(0^2+0.2^2+0.2^2)=0.0267 \). Pull the copies together and it collapses toward 0.</p>
+ <div class="box statview"><span class="tag">Statistician's view</span> This is <em>literally</em> a <strong>variance of estimates</strong> around their mean — the decentralized analogue of the spread you'd report across labs. The consensus-error curves you'll see plot exactly this number vs. round, on a log scale.</div>
+</section>
+
+<!-- E8. one concrete round -->
+<section>
+ <h2>One concrete round, walked through (site \(i\), MNIST)</h2>
+ <ol>
+ <li><strong>Sample:</strong> site \(i\) draws a mini-batch of <strong>64</strong> of its own digit images.</li>
+ <li><strong>Local gradient:</strong> forward pass → cross-entropy loss → backprop yields \( \nabla f_i = J^\top(\mathrm{softmax}(z)-y) \).</li>
+ <li><strong>Talk to neighbours:</strong> exchange current parameter vectors with the ring neighbours and form the consensus correction \( \rho\,(I-\widetilde W)x \).</li>
+ <li><strong>Read the memory:</strong> add the dual pull \( A^\top\lambda \) — the running record of leftover disagreement.</li>
+ <li><strong>Primal step (slow):</strong> move the model \( x_i \leftarrow x_i - \tfrac1\beta(\text{gradient}+\text{dual}+\text{consensus}) \).</li>
+ <li><strong>Dual step (fast):</strong> update the memory \( \lambda \leftarrow \lambda+\rho A x \), then go to the next round.</li>
+ </ol>
+ <div class="box intuition"><span class="tag">That's the whole trick</span> Steps 1–2 are ordinary SGD; steps 3–6 are the only additions — a neighbour average and a one-line memory update. This is why the paper says TT-EXTRA "integrates into existing pipelines with minimal modification."</div>
+</section>
+
+<!-- 27. Six losses table + figure -->
+<section>
+ <h2>Result 1 — one optimizer, all six losses converge</h2>
+ <div class="cols">
+ <div style="flex:1.1">
+ <figure><img src="figures/loss_curves_all.png" alt="Loss curves for six losses" style="max-height:44vh">
+ <figcaption>All six losses (MSE, Logistic, Cross-Entropy, Squared Hinge, Huber, InfoNCE) fall smoothly and settle — under a <strong>single fixed step size</strong>, no per-loss retuning.</figcaption></figure>
+ </div>
+ <div>
+ <table>
+ <tr><th>Loss</th><th>Final loss</th><th>Cons. err.</th></tr>
+ <tr><td>MSE</td><td>0.013</td><td>1.7e-4</td></tr>
+ <tr><td>Logistic</td><td>0.187</td><td>1.5e-4</td></tr>
+ <tr><td>Cross-Entropy</td><td>0.094</td><td>1.3e-4</td></tr>
+ <tr><td>Sq. Hinge</td><td>0.241</td><td>1.5e-4</td></tr>
+ <tr><td>Huber</td><td>0.121</td><td>1.4e-4</td></tr>
+ <tr><td>InfoNCE</td><td>0.648</td><td>1.8e-4</td></tr>
+ </table>
+ <div class="box result"><span class="tag">Takeaway</span> The "unified treatment" isn't just talk: the same algorithm is <strong>stable across regression, classification, and contrastive</strong> objectives.</div>
+ </div>
+ </div>
+ <div class="footnote">MNIST, non-IID. Cross-entropy acc 91.2%; InfoNCE evaluated by downstream linear probe (later slide).</div>
+</section>
+
+<!-- E9. infonce linear probe -->
+<section>
+ <h2>Result 1b — the contrastive check (InfoNCE + linear probe)</h2>
+ <p>InfoNCE has no labels, so "accuracy" is measured by a <strong>linear-probing protocol</strong>: after decentralized training, <em>freeze</em> the encoder and train only a linear classifier on top of its features. Good features ⇒ high probe accuracy.</p>
+ <table>
+ <tr><th>Method + InfoNCE</th><th>Linear-probe acc ↑</th><th>Cons. err. ↓</th></tr>
+ <tr><td>D-PSGD</td><td>82.4%</td><td>6.3e-4</td></tr>
+ <tr><td>EXTRA</td><td>85.1%</td><td>3.1e-4</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">87.6%</span></td><td><span class="win">1.7e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">Reading it</span> Even for the <strong>label-free</strong> contrastive objective, TT-EXTRA learns the most useful representation (+2.5 pts over EXTRA) while keeping the lowest disagreement — so the "loss-agnostic" claim holds all the way out to self-supervised learning.</div>
+</section>
+
+<!-- 28. Baseline table -->
+<section>
+ <h2>Result 2 — beats every decentralized baseline</h2>
+ <table>
+ <tr><th>Method</th><th>System</th><th>Loss ↓</th><th>Acc. ↑</th><th>Cons. err. ↓</th></tr>
+ <tr><td>FedAvg</td><td>centralized ref.</td><td>0.087</td><td>91.4%</td><td>—</td></tr>
+ <tr><td>SCAFFOLD</td><td>centralized ref.</td><td>0.079</td><td>92.0%</td><td>—</td></tr>
+ <tr><td>D-PSGD</td><td>decentralized</td><td>0.219</td><td>87.4%</td><td>6.7e-4</td></tr>
+ <tr><td>AD-PSGD</td><td>decentralized</td><td>0.182</td><td>88.6%</td><td>4.9e-4</td></tr>
+ <tr><td>EXTRA</td><td>decentralized</td><td>0.135</td><td>90.1%</td><td>3.1e-4</td></tr>
+ <tr><td>GT/DIGing</td><td>decentralized</td><td>0.106</td><td>90.9%</td><td>1.7e-4</td></tr>
+ <tr><td><strong>TT-EXTRA (ours)</strong></td><td>decentralized</td><td><span class="win">0.094</span></td><td><span class="win">91.2%</span></td><td><span class="win">1.3e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">Reading it</span> Lowest loss, highest accuracy, and lowest consensus error of all decentralized methods — and it <strong>nearly matches the centralized server-based upper bounds</strong> (91.2% vs 91.4–92.0%) <em>without any server</em>.</div>
+ <div class="footnote">MNIST cross-entropy, \( \alpha{=}0.3 \), \( n{=}10 \), 5 seeds. Centralized methods shown as a reference ceiling.</div>
+</section>
+
+<!-- 29. MNIST convergence figure -->
+<section>
+ <h2>Result 2 (visual) — faster, smoother descent</h2>
+ <figure>
+ <img src="figures/loss_convergence.png" alt="MNIST convergence vs baselines" style="max-height:44vh">
+ <figcaption>MNIST training loss vs. rounds. <strong>TT-EXTRA (blue)</strong> drops fastest and settles lowest; <strong>D-PSGD (red)</strong> is the slowest and noisiest — its diminishing step size makes it wobble. Reaching the same accuracy costs TT-EXTRA far fewer communication rounds (quantified in the appendix).</figcaption>
+ </figure>
+</section>
+
+<!-- 30a. heterogeneity sweep -->
+<section>
+ <h2>Result 3a — robust to data skew</h2>
+ <table>
+ <tr><th>Heterogeneity (\( \rho_w{=}0.683 \))</th><th>Loss ↓</th><th>Acc. ↑</th><th>Cons. err. ↓</th></tr>
+ <tr><td>\( \alpha=0.1 \) (very non-IID)</td><td>0.149</td><td>88.0%</td><td>2.7e-4</td></tr>
+ <tr><td>\( \alpha=0.3 \)</td><td>0.121</td><td>89.4%</td><td>1.8e-4</td></tr>
+ <tr><td>\( \alpha=0.5 \)</td><td>0.108</td><td>90.3%</td><td>1.6e-4</td></tr>
+ <tr><td>\( \alpha=1.0 \) (IID)</td><td>0.094</td><td>91.4%</td><td>1.1e-4</td></tr>
+ </table>
+ <div class="box result"><span class="tag">Trend</span> Even under <strong>severe data skew</strong> (\( \alpha{=}0.1 \)) accuracy degrades only gently (88.0% vs 91.4% IID) — the optimizer stays stable across the heterogeneity range.</div>
+</section>
+
+<!-- 30b. topology sweep -->
+<section>
+ <h2>Result 3b — robust to network shape</h2>
+ <table>
+ <tr><th>Topology (\( \alpha{=}0.3 \))</th><th>\( \rho_w \)</th><th>Loss ↓</th><th>Acc. ↑</th><th>Cons. err. ↓</th></tr>
+ <tr><td>Ring (sparse)</td><td>0.951</td><td>0.121</td><td>89.6%</td><td>2.7e-4</td></tr>
+ <tr><td>2D Grid</td><td>0.892</td><td>0.107</td><td>90.5%</td><td>2.0e-4</td></tr>
+ <tr><td>Random Geometric</td><td>0.764</td><td>0.099</td><td>90.9%</td><td>1.5e-4</td></tr>
+ <tr><td>Erdős–Rényi (dense)</td><td>0.683</td><td>0.094</td><td>91.2%</td><td>1.3e-4</td></tr>
+ </table>
+ <div class="box result"><span class="tag">Trend</span> Accuracy tracks connectivity: better-connected graphs (smaller \(\rho_w\)) → lower consensus error and higher accuracy — <strong>exactly as the spectral-gap theory predicts</strong>.</div>
+</section>
+
+<!-- 31. consensus error figure -->
+<section>
+ <h2>Result 3 (visual) — consensus error matches the theory</h2>
+ <figure>
+ <img src="figures/consensus_error.png" alt="Consensus error vs rounds by topology" style="max-height:44vh">
+ <figcaption>Between-site disagreement vs. rounds (log scale). All topologies drive it down toward \(10^{-4}\); the better-connected graphs settle lower. The gaps scale like \( \mathcal O(1/(1-\rho_w)^2) \) — the same spectral-gap dependence that appears in the proof. <strong>Theory and experiment line up.</strong></figcaption>
+ </figure>
+</section>
+
+<!-- 32a. CIFAR scaling table -->
+<section>
+ <h2>Result 4 — scales to real models (CIFAR-10/100)</h2>
+ <table>
+ <tr><th>Method</th><th>CIFAR-10 ↑</th><th>CIFAR-100 ↑</th></tr>
+ <tr><td>FedAvg (central ref.)</td><td>78.6%</td><td>50.4%</td></tr>
+ <tr><td>SCAFFOLD (central ref.)</td><td>79.2%</td><td>51.6%</td></tr>
+ <tr><td>D-PSGD</td><td>67.9%</td><td>37.4%</td></tr>
+ <tr><td>EXTRA</td><td>73.8%</td><td>43.7%</td></tr>
+ <tr><td>GT/DIGing</td><td>75.1%</td><td>45.2%</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">77.4%</span></td><td><span class="win">47.3%</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">On harder tasks</span> The lead over baselines <strong>widens</strong> on deeper models (ResNet-18): +2.1 pts over the next-best decentralized method on CIFAR-100, closing most of the gap to a server.</div>
+ <div class="footnote">Contrastive check: InfoNCE linear-probe accuracy 87.6% (TT-EXTRA) vs 85.1% (EXTRA) vs 82.4% (D-PSGD).</div>
+</section>
+
+<!-- E10. cifar loss/consensus detail -->
+<section>
+ <h2>Result 4b — the loss &amp; consensus columns behind the accuracy</h2>
+ <table style="font-size:.62em">
+ <tr><th>Method</th><th>C-10 loss ↓</th><th>C-10 cons. ↓</th><th>C-100 loss ↓</th><th>C-100 cons. ↓</th></tr>
+ <tr><td>D-PSGD</td><td>0.628</td><td>8.1e-4</td><td>2.11</td><td>1.2e-3</td></tr>
+ <tr><td>AD-PSGD</td><td>0.546</td><td>6.0e-4</td><td>1.87</td><td>9.7e-4</td></tr>
+ <tr><td>EXTRA</td><td>0.461</td><td>3.6e-4</td><td>1.64</td><td>6.0e-4</td></tr>
+ <tr><td>GT/DIGing</td><td>0.426</td><td>2.9e-4</td><td>1.55</td><td>4.5e-4</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">0.358</span></td><td><span class="win">1.7e-4</span></td><td><span class="win">1.34</span></td><td><span class="win">2.6e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">Same story, deeper</span> On both the CNN and ResNet-18, TT-EXTRA holds the lowest training loss <em>and</em> the lowest consensus error — the accuracy lead isn't luck, the whole optimization is simply tighter.</div>
+ <div class="footnote">CIFAR-10 (CNN) / CIFAR-100 (ResNet-18), \( \alpha{=}0.3 \), \( n{=}10 \), 5 seeds. Centralized references: FedAvg/SCAFFOLD losses 0.324 / 0.308 (C-10) and 1.21 / 1.16 (C-100), no consensus error.</div>
+</section>
+
+<!-- 32b. CIFAR convergence figure -->
+<section>
+ <h2>Result 4 (visual) — stable on deep models</h2>
+ <figure>
+ <img src="figures/cifar_convergence.png" alt="CIFAR convergence" style="max-height:44vh">
+ <figcaption>Training loss vs. rounds. TT-EXTRA (red) stays lowest throughout on both CIFAR-10 (CNN) and CIFAR-100 (ResNet-18), <strong>stable under fixed step sizes</strong> where D-PSGD spikes.</figcaption></figure>
+</section>
+
+<!-- ===================== PART 5: APPENDIX ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">Part 5</div><h2>We checked the hard questions too</h2><p style="font-size:.7em;opacity:.85">Appendix: the stress tests a careful reviewer would demand.</p></div>
+</section>
+
+<!-- 33. communication efficiency -->
+<section>
+ <h2>Depth 1 — communication efficiency</h2>
+ <p>In decentralized learning, each round costs a network message. So "rounds to a target accuracy" is the real cost. Target = 88% on MNIST:</p>
+ <table>
+ <tr><th>Method</th><th>Rounds to 88% acc</th><th>Divergence rate</th><th>Step size</th></tr>
+ <tr><td>D-PSGD</td><td>920 ± 28</td><td>3 / 5 seeds wobble</td><td>Decaying</td></tr>
+ <tr><td>EXTRA</td><td>640 ± 19</td><td>1 / 5</td><td>Fixed</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">410 ± 14</span></td><td><span class="win">0 / 5</span></td><td>Fixed</td></tr>
+ </table>
+ <div class="box result"><span class="tag">2.2× cheaper</span> TT-EXTRA hits the target in <strong>410 rounds vs D-PSGD's 920</strong>less than half the communication — and <strong>never</strong> oscillated across 5 seeds, while D-PSGD wobbled on 3 of 5.</div>
+</section>
+
+<!-- E11. bytes communication -->
+<section>
+ <h2>Depth 1b — from rounds to gigabytes</h2>
+ <p>Because every method sends the same-size model once per round, the round counts convert straight into bytes. On the MNIST MLP (~0.24M parameters, fp32, ER graph, average degree 3.6), one round ≈ <strong>3.4 MB</strong> of peer-to-peer traffic per client:</p>
+ <table>
+ <tr><th>Method</th><th>Rounds to 88%</th><th>Total traffic / client</th></tr>
+ <tr><td>D-PSGD</td><td>920</td><td>3.13 GB</td></tr>
+ <tr><td>EXTRA</td><td>640</td><td>2.18 GB</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">410</span></td><td><span class="win">1.39 GB</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">1.6–2.3× less data</span> Fewer rounds is not an abstraction — it is <strong>1.39 GB vs 3.13 GB</strong> actually moved across the network per client. And since compression acts identically on every method, the saving is preserved (up to constants) even with gradient compression on top.</div>
+</section>
+
+<!-- 34. n=100 scaling -->
+<section>
+ <h2>Depth 2 — does the edge survive at 100 sites?</h2>
+ <table>
+ <tr><th>Method</th><th>\(n{=}10\) acc</th><th>\(n{=}10\) cons.</th><th>\(n{=}100\) acc</th><th>\(n{=}100\) cons.</th></tr>
+ <tr><td>D-PSGD</td><td>87.5%</td><td>6.8e-4</td><td>84.6%</td><td>1.9e-3</td></tr>
+ <tr><td>EXTRA</td><td>90.2%</td><td>2.9e-4</td><td>87.9%</td><td>9.7e-4</td></tr>
+ <tr><td>GT/DIGing</td><td>90.8%</td><td>1.8e-4</td><td>88.6%</td><td>7.4e-4</td></tr>
+ <tr><td><strong>TT-EXTRA</strong></td><td><span class="win">91.3%</span></td><td><span class="win">1.2e-4</span></td><td><span class="win">89.4%</span></td><td><span class="win">5.1e-4</span></td></tr>
+ </table>
+ <div class="box result"><span class="tag">Holds up</span> Going 10→100 sites on a ring, the spectral gap gets ~5× worse and everyone's consensus error grows — but TT-EXTRA <strong>keeps a statistically significant lead</strong> (89.4% vs 88.6%, paired \(p<0.05\)). The consensus error grows exactly \( \propto 1/(1-\rho_w) \) as predicted.</div>
+</section>
+
+<!-- 35. bounded-parameter check -->
+<section>
+ <h2>Depth 3 — is the key assumption actually true?</h2>
+ <p>The proof needs bounded weights \( \|\theta\|\le R \). Is that a fantasy? They <strong>measured</strong> it across training (weight decay + gradient clipping, no explicit projection):</p>
+ <table>
+ <tr><th>Setting</th><th>init \( \|\theta\| \)</th><th>end-of-training max</th><th>implicit bound \(R\)</th></tr>
+ <tr><td>MNIST MLP (1000 rds)</td><td>9.3</td><td>14.7</td><td>15</td></tr>
+ <tr><td>CIFAR-10 CNN (2000 rds)</td><td>26.1</td><td>41.8</td><td>45</td></tr>
+ <tr><td>CIFAR-100 ResNet-18 (3000 rds)</td><td>78.4</td><td>132.5</td><td>140</td></tr>
+ </table>
+ <div class="box deep"><span class="tag">Honest &amp; verified</span> The weight norm grows at most ~1.7× and then <strong>stabilizes</strong>the assumption isn't hand-waving, it's empirically satisfied. This is exactly the kind of assumption-checking a statistician respects.</div>
+</section>
+
+<!-- 36. convergence rate figure + proof sketch -->
+<section>
+ <h2>Depth 4 — the empirical rate matches the proof</h2>
+ <div class="cols">
+ <div>
+ <figure><img src="figures/convergence_rate.png" alt="Empirical vs theoretical rate" style="max-height:42vh">
+ <figcaption>Log–log plots. The measured gradient norm (left) tracks the \( \mathcal O(1/\sqrt T) \) reference line; the measured consensus error (right) tracks the faster \( \mathcal O(1/T) \) line. The slopes match the theorem.</figcaption></figure>
+ </div>
+ <div>
+ <div class="box keyidea"><span class="tag">Proof in 3 steps</span>
+ <strong>(1)</strong> Build a <strong>Lyapunov function</strong> \( \mathcal L^r \) = loss + weighted consensus error + weighted dual energy. <strong>(2)</strong> Show it <strong>decreases each step</strong> (up to the gradient-noise term). <strong>(3)</strong> <strong>Telescope &amp; average</strong> over \(T\) rounds; setting \( \beta=\mathcal O(\sqrt T) \) yields the \( \mathcal O(1/\sqrt T) \) rate.</div>
+ <div class="box statview"><span class="tag">Statistician's view</span> A Lyapunov/supermartingale argument — a decreasing potential in expectation, exactly the tool used to prove SGD converges.</div>
+ </div>
+ </div>
+</section>
+
+<!-- ===================== PART 6: CLOSE ===================== -->
+<section data-background-color="#12233f">
+ <div class="divider"><div class="kicker">Part 6</div><h2>Why it's deep · limits · takeaways</h2></div>
+</section>
+
+<!-- 37. why deep -->
+<section>
+ <h2>Why this is deep, not just an application</h2>
+ <div class="box deep"><span class="tag">1 · A genuine impossibility loosened</span> Prior decentralized methods forced a trade: <em>either</em> non-convex safety <em>or</em> fixed step sizes <em>or</em> low consensus error. TT-EXTRA gets <strong>all three</strong>the two-timescale split is what breaks the trilemma.</div>
+ <div class="box deep"><span class="tag">2 · Optimizer ⟂ task</span> The clean separation "optimizer never changes; only the local gradient plugs in" makes it a reusable <strong>backbone</strong>, not a one-off. That orthogonality is a design insight, not just engineering.</div>
+ <div class="box deep"><span class="tag">3 · The assumption is certified, not assumed</span> The composed-smoothness lemma <em>proves</em> the six real losses on real networks satisfy TT-EXTRA's hypothesis — and then they <strong>measure</strong> the boundedness to back it up. Theory and evidence closed into a loop.</div>
+</section>
+
+<!-- 38. limitations -->
+<section>
+ <h2>Honest limitations</h2>
+ <div class="box warnbox"><span class="tag">Theory caveats</span> The guarantee needs bounded weights \( \|\theta\|\le R \) (held empirically, not enforced) and step sizes tuned to the budget \(T\) — fixed within a run, but <em>not</em> strictly online in the Robbins–Monro sense.</div>
+ <div class="box warnbox"><span class="tag">Scale &amp; scope</span> Tested at \(n{=}10\) (and \(n{=}100\) in appendix); true cross-device (\(10^3\!-\!10^4\) phones) untested. Image + contrastive tasks only; transformer language models are covered by the theory but not run.</div>
+ <div class="box warnbox"><span class="tag">Assumed away</span> Synchronous communication — no stragglers, no adversarial (byzantine) nodes, no formal differential-privacy accounting yet. These are named as future work.</div>
+ <div class="box statview"><span class="tag">Why say this out loud</span> Stating the exact regime where the guarantee holds — and where it doesn't — is the scientifically mature move. It's a feature, not an apology.</div>
+</section>
+
+<!-- 39. takeaways -->
+<section>
+ <h2>Takeaways</h2>
+ <ul>
+ <li><strong>The problem:</strong> many sites, private non-IID data, no central server — agree on one model, provably.</li>
+ <li><strong>The idea:</strong> <strong>two step sizes</strong>chase agreement faster than you move the model — so fixed step sizes stay stable even on non-convex deep networks.</li>
+ <li><strong>The payoff:</strong> a single optimizer that works across <strong>six losses</strong>, beats every decentralized baseline (and nearly matches a server), with a matching <strong>\( \mathcal O(1/\sqrt T) \)</strong> proof and honest assumption checks.</li>
+ </ul>
+ <div class="box statview"><span class="tag">The one-line "so what"</span>
+ It's <strong>distributed estimation with a consensus constraint</strong>, solved by a two-timescale Lagrangian method — with the between-site variance provably driven to zero, faster than the fit itself converges.</div>
+ <div class="center" style="margin-top:.5em"><span class="big">Thank you · questions welcome</span></div>
+</section>
+
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/plugin/notes/notes.min.js"></script>
+<script>
+window.MathJax = { tex:{inlineMath:[['\\(','\\)']], displayMath:[['\\[','\\]']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+Reveal.initialize({
+ hash:true, slideNumber:'c/t', width:1280, height:800, margin:0.045,
+ transition:'slide', controls:true, progress:true, center:true,
+ plugins:[ RevealNotes ]
+});
+</script>
+</body>
+</html>
